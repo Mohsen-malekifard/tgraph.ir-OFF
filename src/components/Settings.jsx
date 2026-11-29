@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import ChatSettings from "./ChatSettings";
+import PrivacySecurity from "./PrivacySecurity";
 import Account from "./Account";
 import { useTheme } from "@/context/ThemeContext";
 import { useData } from "@/context/DataContext";
@@ -184,6 +185,19 @@ export default function Settings({
 
         {des == "account" && (
           <Account
+            setDes={setDes}
+            theme={theme}
+            setIsOpen2={setIsOpen2}
+            setTheme={setTheme}
+            isDark={isDark}
+            setIsDark={setIsDark}
+            language={language}
+            setActiveB={setActiveB}
+          />
+        )}
+
+        {des == "privacy-security" && (
+          <PrivacySecurity
             setDes={setDes}
             theme={theme}
             setIsOpen2={setIsOpen2}
@@ -672,6 +686,7 @@ export default function Settings({
             {/* Privacy & Security */}
 
             <div
+              onClick={() => setDes("privacy-security")}
               className={`
                 flex
                 ${
@@ -720,6 +735,7 @@ export default function Settings({
             {/* Notifications */}
 
             <div
+              onClick={() => setActiveB("notifications")}
               className={`
                 flex
                 ${
