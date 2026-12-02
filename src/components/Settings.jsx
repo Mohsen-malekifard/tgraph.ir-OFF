@@ -16,7 +16,7 @@ import {
   faCircleQuestion,
   faLightbulb,
   faShield,
-} from "@fortawesome/free-solid-svg-icons";
+} from "@fortawesome/free-solid-svg-icons"; 
 import {
   EllipsisVertical,
   MessageCircleMore,
