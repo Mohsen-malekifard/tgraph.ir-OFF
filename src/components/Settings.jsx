@@ -26,9 +26,11 @@ import {
 } from "lucide-react";
 import ChatSettings from "./ChatSettings";
 import PrivacySecurity from "./PrivacySecurity";
+import Notification from "./Notifications";
 import Account from "./Account";
 import { useTheme } from "@/context/ThemeContext";
 import { useData } from "@/context/DataContext";
+import ChatFolders from "./ChatFolders";
 
 export default function Settings({
   setActiveB,
@@ -208,6 +210,33 @@ export default function Settings({
             setActiveB={setActiveB}
           />
         )}
+
+        {des == "notifications" && (
+  <Notification
+    setDes={setDes}
+            theme={theme}
+            setIsOpen2={setIsOpen2}
+            setTheme={setTheme}
+            isDark={isDark}
+            setIsDark={setIsDark}
+            language={language}
+            setActiveB={setActiveB}
+  />
+)}
+
+{des == "chat-folders" && (
+  <ChatFolders
+    setDes={setDes}
+            theme={theme}
+            setIsOpen2={setIsOpen2}
+            setTheme={setTheme}
+            isDark={isDark}
+            setIsDark={setIsDark}
+            language={language}
+            setActiveB={setActiveB}
+  />
+)}
+
       </div>
 
       <div
@@ -735,7 +764,7 @@ export default function Settings({
             {/* Notifications */}
 
             <div
-              onClick={() => setActiveB("notifications")}
+              onClick={() => setDes("notifications")}
               className={`
                 flex
                 ${
@@ -784,6 +813,7 @@ export default function Settings({
             {/* Chat Folders */}
 
             <div
+            onClick={()=>setDes("chat-folders")}
               className={`
                 flex
                 ${
