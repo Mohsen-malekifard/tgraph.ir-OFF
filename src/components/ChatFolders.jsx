@@ -1339,3 +1339,4 @@ export default function ChatFolders({
     </div>
   );
 }
+
