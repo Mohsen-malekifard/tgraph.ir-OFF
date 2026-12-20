@@ -70,6 +70,9 @@ const DEFAULT_FOLDER = {
   excludedChats: [],
 };
 
+const HEADER_TRANSITION =
+  "transition-[opacity,transform] duration-250 ease-out";
+
 function createId() {
   if (
     typeof crypto !== "undefined" &&
@@ -270,7 +273,7 @@ export default function ChatFolders({
   const [pickerMode, setPickerMode] = useState("include");
   const [searchValue, setSearchValue] = useState("");
 
-  // وضعیت اسکرول هر صفحه مستقل است.
+  // اسکرول هر صفحه مستقل است.
   const [isMainScrolled, setIsMainScrolled] = useState(false);
   const [isPanelScrolled, setIsPanelScrolled] = useState(false);
   const [isPickerScrolled, setIsPickerScrolled] = useState(false);
@@ -407,7 +410,6 @@ export default function ChatFolders({
     }
   }, [folders, isFoldersLoaded]);
 
-  // اسکرول مستقل هر صفحه
   const handleMainScroll = (event) => {
     setIsMainScrolled(event.currentTarget.scrollTop > 10);
   };
@@ -429,7 +431,6 @@ export default function ChatFolders({
     setValidationMessage("");
   };
 
-  // باز کردن پنل ساخت پوشه
   const startNewFolder = () => {
     setDraft({
       ...DEFAULT_FOLDER,
@@ -448,7 +449,6 @@ export default function ChatFolders({
     setIsPanelOpen(true);
   };
 
-  // باز کردن پنل ویرایش پوشه
   const startEditingFolder = (folder) => {
     setDraft({
       ...DEFAULT_FOLDER,
@@ -563,7 +563,6 @@ export default function ChatFolders({
     }
   };
 
-  // باز کردن صفحه انتخاب چت
   const openChatPicker = () => {
     setPickerMode("include");
     setSearchValue("");
@@ -571,7 +570,6 @@ export default function ChatFolders({
     setView("picker");
   };
 
-  // بازگشت از انتخاب چت به ویرایشگر
   const closeChatPicker = () => {
     setSearchValue("");
     setIsPickerScrolled(false);
@@ -699,6 +697,7 @@ export default function ChatFolders({
     setDraggedFolderId(null);
   };
 
+  // پایان انیمیشن فقط روی محتوای صفحات کنترل می‌شود.
   const handlePanelTransitionEnd = (event) => {
     if (event.target !== event.currentTarget) return;
     if (event.propertyName !== "transform") return;
@@ -1379,7 +1378,6 @@ export default function ChatFolders({
     </div>
   );
 
-  // محتوای صفحه انتخاب چت؛ هدر و نوار پایین بیرون از این بخش قرار دارند.
   const renderPickerContent = () => {
     const selectedTypeField =
       pickerMode === "include"
@@ -1728,25 +1726,40 @@ export default function ChatFolders({
         ? "Exclude Chats"
         : "چت‌های مستثنا";
 
-  // هدر مستقل؛ دیگر داخل المنت اسکرول‌پذیر قرار نمی‌گیرد.
-  const renderSlidingHeader = ({
-    title,
-    scrolled,
-    onAction,
-    actionLabel,
-    showAction = false,
-  }) => (
+  const isEditorView = view === "editor";
+  const isPickerView = view === "picker";
+
+  // وضعیت فعال هدر مستقل از موقعیت صفحات است.
+  const isEditorHeaderActive =
+    isPanelOpen && isEditorView;
+
+  const isPickerHeaderActive =
+    isPanelOpen && isPickerView;
+
+  const activeHeaderScrolled =
+    isPickerView
+      ? isPickerScrolled
+      : isPanelScrolled;
+
+  const headerControlClass = (active) =>
+    `absolute z-[50] flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full ${HEADER_TRANSITION} ${
+      active
+        ? "pointer-events-auto scale-100 opacity-100"
+        : "pointer-events-none scale-[0.72] opacity-0"
+    }`;
+
+  // هدر مستقل از صفحات متحرک است و هیچ translateX نمی‌گیرد.
+  const renderPanelHeader = () => (
     <header
-      className={`absolute top-0 z-[40] flex h-[110px] items-center justify-between px-[15px] ${
-        isB
-          ? "w-full min-md:w-2/3"
-          : "w-full"
-      } ${mainTextClass}`}
+      className={`absolute left-0 right-0 top-0 z-[50] flex h-[110px] items-center justify-between px-[15px] ${mainTextClass}`}
     >
+      {/* Main blur */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 backdrop-blur-[7px] transition-opacity duration-300 ease-out ${
-          scrolled ? "opacity-100" : "opacity-0"
+          activeHeaderScrolled && isPanelOpen
+            ? "opacity-100"
+            : "opacity-0"
         }`}
         style={{
           WebkitMaskImage:
@@ -1756,10 +1769,13 @@ export default function ChatFolders({
         }}
       />
 
+      {/* Secondary blur */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 backdrop-blur-[3.5px] transition-opacity duration-300 ease-out ${
-          scrolled ? "opacity-100" : "opacity-0"
+          activeHeaderScrolled && isPanelOpen
+            ? "opacity-100"
+            : "opacity-0"
         }`}
         style={{
           WebkitMaskImage:
@@ -1769,6 +1785,7 @@ export default function ChatFolders({
         }}
       />
 
+      {/* Gradient */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 bg-linear-to-b transition-opacity duration-300 ease-out ${
@@ -1776,19 +1793,25 @@ export default function ChatFolders({
             ? "from-[#000]/55 via-[#000]/20"
             : "from-[#ffffff]/55 via-[#ffffff]/20"
         } to-transparent ${
-          scrolled ? "opacity-100" : "opacity-0"
+          activeHeaderScrolled && isPanelOpen
+            ? "opacity-100"
+            : "opacity-0"
         }`}
       />
 
+      {/* Editor back icon */}
       <button
         type="button"
         onClick={handleBack}
+        disabled={!isEditorHeaderActive}
+        aria-hidden={!isEditorHeaderActive}
         aria-label={
           isEnglish
             ? "Back"
             : "بازگشت"
         }
-        className={`absolute left-[15px] top-[14px] z-[50] flex h-[40px] w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full outline-1 outline-white/10 -outline-offset-1 ${
+        tabIndex={isEditorHeaderActive ? 0 : -1}
+        className={`${headerControlClass(isEditorHeaderActive)} left-[15px] top-[14px] ${
           isDark
             ? "bg-[#151515]"
             : "bg-[#edebeb]"
@@ -1800,25 +1823,95 @@ export default function ChatFolders({
         />
       </button>
 
-      <span className="relative mx-auto -mt-[41px] max-w-[calc(100%-145px)] truncate text-center text-[17px] font-bold">
-        {title}
-      </span>
+      {/* Picker back icon */}
+      <button
+        type="button"
+        onClick={handleBack}
+        disabled={!isPickerHeaderActive}
+        aria-hidden={!isPickerHeaderActive}
+        aria-label={
+          isEnglish
+            ? "Back"
+            : "بازگشت"
+        }
+        tabIndex={isPickerHeaderActive ? 0 : -1}
+        className={`${headerControlClass(isPickerHeaderActive)} left-[15px] top-[14px] ${
+          isDark
+            ? "bg-[#151515]"
+            : "bg-[#edebeb]"
+        }`}
+      >
+        <ArrowRight
+          size={20}
+          className={isEnglish ? "" : "rotate-180"}
+        />
+      </button>
 
-      {showAction ? (
-        <button
-          type="button"
-          onClick={onAction}
-          aria-label={actionLabel}
-          className="absolute right-[15px] top-[14px] z-[50] flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full text-white"
-          style={{
-            backgroundColor: accentColor,
-          }}
-        >
-          <Check size={21} />
-        </button>
-      ) : (
-        <div className="absolute right-[15px] top-[14px] z-[50] h-[40px] w-[40px] shrink-0" />
-      )}
+      {/* Editor title */}
+      <div
+        className={`absolute left-1/2 top-[14px] flex h-[25px] w-[calc(100%-145px)] -translate-x-1/2 items-center justify-center ${HEADER_TRANSITION} ${
+          isEditorHeaderActive
+            ? "pointer-events-auto scale-100 opacity-100"
+            : "pointer-events-none scale-[0.85] opacity-0"
+        }`}
+      >
+        <span className="max-w-full truncate text-center text-[17px] font-bold">
+          {editorTitle}
+        </span>
+      </div>
+
+      {/* Picker title */}
+      <div
+        className={`absolute left-1/2 top-[14px] flex h-[25px] w-[calc(100%-145px)] -translate-x-1/2 items-center justify-center ${HEADER_TRANSITION} ${
+          isPickerHeaderActive
+            ? "pointer-events-auto scale-100 opacity-100"
+            : "pointer-events-none scale-[0.85] opacity-0"
+        }`}
+      >
+        <span className="max-w-full truncate text-center text-[17px] font-bold">
+          {pickerTitle}
+        </span>
+      </div>
+
+      {/* Editor save icon */}
+      <button
+        type="button"
+        onClick={saveDraft}
+        disabled={!isEditorHeaderActive}
+        aria-hidden={!isEditorHeaderActive}
+        aria-label={
+          isEnglish
+            ? "Save folder"
+            : "ذخیره پوشه"
+        }
+        tabIndex={isEditorHeaderActive ? 0 : -1}
+        className={`${headerControlClass(isEditorHeaderActive)} right-[15px] top-[14px] text-white`}
+        style={{
+          backgroundColor: accentColor,
+        }}
+      >
+        <Check size={21} />
+      </button>
+
+      {/* Picker confirm icon */}
+      <button
+        type="button"
+        onClick={closeChatPicker}
+        disabled={!isPickerHeaderActive}
+        aria-hidden={!isPickerHeaderActive}
+        aria-label={
+          isEnglish
+            ? "Done"
+            : "تأیید"
+        }
+        tabIndex={isPickerHeaderActive ? 0 : -1}
+        className={`${headerControlClass(isPickerHeaderActive)} right-[15px] top-[14px] text-white`}
+        style={{
+          backgroundColor: accentColor,
+        }}
+      >
+        <Check size={21} />
+      </button>
     </header>
   );
 
@@ -1826,7 +1919,7 @@ export default function ChatFolders({
     <div
       className={`relative h-screen w-full min-w-0 max-w-full overflow-hidden ${pageBackgroundColor}`}
     >
-      {/* صفحه اصلی؛ هدر بیرون از scroll container */}
+      {/* Main page header */}
       <header
         className={`absolute left-0 right-0 top-0 z-[40] flex h-[110px] items-center justify-between px-[15px] ${
           isB
@@ -1956,7 +2049,7 @@ export default function ChatFolders({
         </div>
       </header>
 
-      {/* محتوای اسکرول‌پذیر صفحه اصلی */}
+      {/* Main page scroll content */}
       <div
         onScroll={handleMainScroll}
         className={`absolute inset-0 z-[1] h-screen w-full overflow-x-hidden overflow-y-auto overscroll-contain pb-[30px] transition-colors duration-200 ${pageBackgroundColor}`}
@@ -1964,7 +2057,7 @@ export default function ChatFolders({
         {renderListView()}
       </div>
 
-      {/* Header menu backdrop */}
+      {/* Main header menu backdrop */}
       {isMenuOpen && (
         <button
           type="button"
@@ -1978,9 +2071,14 @@ export default function ChatFolders({
         />
       )}
 
-      {/* پنل اصلی ساخت و ویرایش */}
+      {/*
+        Main create/edit panel
+
+        نکته اصلی:
+        این والد دیگر transform یا translateX ندارد.
+        فقط opacity آن تغییر می‌کند؛ بنابراین موقعیت هدر ثابت می‌ماند.
+      */}
       <div
-        onTransitionEnd={handlePanelTransitionEnd}
         aria-hidden={!isPanelOpen}
         className={`
           fixed
@@ -1989,29 +2087,29 @@ export default function ChatFolders({
           h-screen
           w-full
           overflow-hidden
-          transform-gpu
-          will-change-transform
-          transition-[transform,opacity]
-          duration-300
-          ease-[cubic-bezier(0.22,1,0.36,1)]
+          transition-opacity
+          duration-200
+          ease-out
           ${
             isPanelOpen
-              ? "translate-x-0 opacity-100 pointer-events-auto"
-              : "translate-x-full opacity-0 pointer-events-none"
+              ? "opacity-100 pointer-events-auto"
+              : "opacity-0 pointer-events-none"
           }
         `}
-        style={{
-          transform: isPanelOpen
-            ? "translateX(0)"
-            : "translateX(100%)",
-        }}
       >
         <div
           className={`relative h-screen w-full overflow-hidden ${pageBackgroundColor}`}
         >
-          {/* صفحه ویرایش پوشه */}
+          {/*
+            Editor content
+
+            وقتی پنل بسته است، محتوا سمت راست قرار دارد.
+            هنگام ورود از راست به مرکز می‌آید.
+            هنگام رفتن به picker به سمت چپ می‌رود.
+          */}
           <div
-            aria-hidden={view !== "editor"}
+            onTransitionEnd={handlePanelTransitionEnd}
+            aria-hidden={!isPanelOpen || view !== "editor"}
             className={`
               absolute
               inset-0
@@ -2026,34 +2124,31 @@ export default function ChatFolders({
               ease-[cubic-bezier(0.22,1,0.36,1)]
               ${pageBackgroundColor}
               ${
-                view === "editor"
+                isPanelOpen && isEditorView
                   ? "translate-x-0 pointer-events-auto"
-                  : "-translate-x-full pointer-events-none"
+                  : isPanelOpen && isPickerView
+                    ? "-translate-x-full pointer-events-none"
+                    : "translate-x-full pointer-events-none"
               }
             `}
           >
-            {renderSlidingHeader({
-              title: editorTitle,
-              scrolled: isPanelScrolled,
-              showAction: true,
-              actionLabel: isEnglish
-                ? "Save folder"
-                : "ذخیره پوشه",
-              onAction: saveDraft,
-            })}
-
-            {/* هدر بیرون از این بخش است؛ فقط این بخش اسکرول می‌شود. */}
             <div
               onScroll={handlePanelScroll}
-              className={`absolute inset-0 z-[1] h-screen w-full overflow-x-hidden overflow-y-auto overscroll-contain pb-[30px] ${pageBackgroundColor}`}
+              className={`absolute inset-0 h-screen w-full overflow-x-hidden overflow-y-auto overscroll-contain pb-[30px] ${pageBackgroundColor}`}
             >
               {renderEditorView()}
             </div>
           </div>
 
-          {/* صفحه مستقل انتخاب چت */}
+          {/*
+            Picker content
+
+            فقط این صفحه هنگام ورود از راست به مرکز می‌آید
+            و هنگام بازگشت به editor دوباره به راست می‌رود.
+          */}
           <div
-            aria-hidden={view !== "picker"}
+            onTransitionEnd={handlePanelTransitionEnd}
+            aria-hidden={!isPanelOpen || view !== "picker"}
             className={`
               absolute
               inset-0
@@ -2068,31 +2163,20 @@ export default function ChatFolders({
               ease-[cubic-bezier(0.22,1,0.36,1)]
               ${pageBackgroundColor}
               ${
-                view === "picker"
+                isPanelOpen && isPickerView
                   ? "translate-x-0 pointer-events-auto"
                   : "translate-x-full pointer-events-none"
               }
             `}
           >
-            {renderSlidingHeader({
-              title: pickerTitle,
-              scrolled: isPickerScrolled,
-              showAction: true,
-              actionLabel: isEnglish
-                ? "Done"
-                : "تأیید",
-              onAction: closeChatPicker,
-            })}
-
-            {/* محتوای انتخاب چت */}
             <div
               onScroll={handlePickerScroll}
-              className={`absolute inset-0 z-[1] h-screen w-full overflow-x-hidden overflow-y-auto overscroll-contain pb-[115px] ${pageBackgroundColor}`}
+              className={`absolute inset-0 h-screen w-full overflow-x-hidden overflow-y-auto overscroll-contain pb-[115px] ${pageBackgroundColor}`}
             >
               {renderPickerContent()}
             </div>
 
-            {/* نوار تأیید مستقل از محتوای اسکرول‌پذیر */}
+            {/* Picker bottom bar */}
             <div
               className={`absolute bottom-0 left-0 right-0 z-[45] flex ${
                 isB ? "w-full min-md:w-2/3" : "w-full"
@@ -2148,6 +2232,15 @@ export default function ChatFolders({
               </button>
             </div>
           </div>
+
+          {/*
+            Fixed shared header
+
+            این هدر sibling صفحات متحرک است.
+            والد آن transform ندارد و خود هدر نیز translateX نمی‌گیرد.
+            فقط عنوان‌ها و دکمه‌ها با opacity و scale تغییر می‌کنند.
+          */}
+          {renderPanelHeader()}
         </div>
       </div>
 
