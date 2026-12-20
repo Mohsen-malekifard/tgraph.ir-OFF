@@ -263,8 +263,6 @@ export default function ChatFolders({
   const [isFoldersLoaded, setIsFoldersLoaded] = useState(false);
 
   const [view, setView] = useState("list");
-
-  // کنترل مستقل باز و بسته شدن پنل ساخت و ویرایش
   const [isPanelOpen, setIsPanelOpen] = useState(false);
 
   const [draft, setDraft] = useState(DEFAULT_FOLDER);
@@ -272,9 +270,10 @@ export default function ChatFolders({
   const [pickerMode, setPickerMode] = useState("include");
   const [searchValue, setSearchValue] = useState("");
 
-  // اسکرول هدر صفحه اصلی و پنل ویرایش کاملاً مستقل است.
+  // وضعیت اسکرول هر صفحه مستقل است.
   const [isMainScrolled, setIsMainScrolled] = useState(false);
   const [isPanelScrolled, setIsPanelScrolled] = useState(false);
+  const [isPickerScrolled, setIsPickerScrolled] = useState(false);
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [folderMenuId, setFolderMenuId] = useState(null);
@@ -408,14 +407,17 @@ export default function ChatFolders({
     }
   }, [folders, isFoldersLoaded]);
 
-  // اسکرول مستقل صفحه اصلی
+  // اسکرول مستقل هر صفحه
   const handleMainScroll = (event) => {
     setIsMainScrolled(event.currentTarget.scrollTop > 10);
   };
 
-  // اسکرول مستقل پنل ساخت و ویرایش
   const handlePanelScroll = (event) => {
     setIsPanelScrolled(event.currentTarget.scrollTop > 10);
+  };
+
+  const handlePickerScroll = (event) => {
+    setIsPickerScrolled(event.currentTarget.scrollTop > 10);
   };
 
   const updateDraft = (changes) => {
@@ -427,7 +429,7 @@ export default function ChatFolders({
     setValidationMessage("");
   };
 
-  // باز کردن پنل مستقل برای ساخت پوشه جدید
+  // باز کردن پنل ساخت پوشه
   const startNewFolder = () => {
     setDraft({
       ...DEFAULT_FOLDER,
@@ -440,14 +442,13 @@ export default function ChatFolders({
     setSearchValue("");
     setFolderMenuId(null);
     setIsMenuOpen(false);
+    setIsPanelScrolled(false);
 
     setView("editor");
-
-    // فعال کردن انیمیشن ورود پنل
     setIsPanelOpen(true);
   };
 
-  // باز کردن پنل مستقل برای ویرایش پوشه
+  // باز کردن پنل ویرایش پوشه
   const startEditingFolder = (folder) => {
     setDraft({
       ...DEFAULT_FOLDER,
@@ -463,10 +464,9 @@ export default function ChatFolders({
     setFolderMenuId(null);
     setEmojiPickerOpen(false);
     setSearchValue("");
+    setIsPanelScrolled(false);
 
     setView("editor");
-
-    // فعال کردن انیمیشن ورود پنل
     setIsPanelOpen(true);
   };
 
@@ -518,8 +518,6 @@ export default function ChatFolders({
     setDraft(savedFolder);
     setEditingId(savedFolder.id);
     setValidationMessage("");
-
-    // به‌جای تغییر ناگهانی view، پنل را انیمیشنی می‌بندیم.
     setIsPanelOpen(false);
 
     return true;
@@ -531,7 +529,6 @@ export default function ChatFolders({
     if (draft.name.trim()) {
       saveDraft();
     } else {
-      // بستن پنل بدون ذخیره
       setIsPanelOpen(false);
     }
   };
@@ -539,6 +536,7 @@ export default function ChatFolders({
   const handleBack = () => {
     if (view === "picker") {
       setSearchValue("");
+      setIsPickerScrolled(false);
       setView("editor");
       return;
     }
@@ -565,11 +563,19 @@ export default function ChatFolders({
     }
   };
 
-  // بازگشت از انتخاب چت به ویرایشگر در همان پنل
-  const openChatPicker = (mode) => {
-    setPickerMode(mode);
+  // باز کردن صفحه انتخاب چت
+  const openChatPicker = () => {
+    setPickerMode("include");
     setSearchValue("");
+    setIsPickerScrolled(false);
     setView("picker");
+  };
+
+  // بازگشت از انتخاب چت به ویرایشگر
+  const closeChatPicker = () => {
+    setSearchValue("");
+    setIsPickerScrolled(false);
+    setView("editor");
   };
 
   const toggleChatType = (type) => {
@@ -652,14 +658,11 @@ export default function ChatFolders({
 
     if (editingId === targetId) {
       setEditingId(null);
-
-      // اگر از داخل ویرایشگر حذف شده، خروج انیمیشنی
       setIsPanelOpen(false);
     }
   };
 
   const handleCreateInviteLink = () => {
-    // The real invitation URL must be issued by the Telegraph API.
     setInviteOpen(true);
   };
 
@@ -696,7 +699,6 @@ export default function ChatFolders({
     setDraggedFolderId(null);
   };
 
-  // بعد از تمام شدن انیمیشن خروج، محتوای پنل از حالت editor خارج می‌شود.
   const handlePanelTransitionEnd = (event) => {
     if (event.target !== event.currentTarget) return;
     if (event.propertyName !== "transform") return;
@@ -808,10 +810,7 @@ export default function ChatFolders({
               key={`${mode}-chat-${id}`}
               className={`flex min-h-[54px] items-center gap-[10px] border-b ${borderClass} py-[6px] last:border-b-0`}
             >
-              {renderAvatar(
-                chat,
-                "h-[38px] w-[38px]"
-              )}
+              {renderAvatar(chat, "h-[38px] w-[38px]")}
 
               <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                 <span
@@ -849,274 +848,263 @@ export default function ChatFolders({
   };
 
   const renderListView = () => (
-    <>
-      <div className="mt-[88px] px-[15px] pb-[22px]">
-        <div className="mb-[17px] flex flex-col items-center px-[10px] pt-[12px] text-center">
-          <div
-            className={`mb-[13px] flex h-[82px] w-[82px] items-center justify-center rounded-[25px] ${subtleBackgroundClass}`}
-          >
-            <FolderOpen
-              size={54}
-              strokeWidth={1.5}
-              className={accentTextClass}
-            />
-          </div>
-
-          <p
-            className={`max-w-[520px] text-[13px] leading-[22px] ${grayTextClass}`}
-          >
-            {isEnglish
-              ? "Create folders for different groups of chats and quickly switch between them."
-              : "برای گروه‌های مختلف گفت‌وگو پوشه بسازید و به‌سرعت بین آن‌ها جابه‌جا شوید."}
-          </p>
+    <div className="mt-[88px] px-[15px] pb-[22px]">
+      <div className="mb-[17px] flex flex-col items-center px-[10px] pt-[12px] text-center">
+        <div
+          className={`mb-[13px] flex h-[82px] w-[82px] items-center justify-center rounded-[25px] ${subtleBackgroundClass}`}
+        >
+          <FolderOpen
+            size={54}
+            strokeWidth={1.5}
+            className={accentTextClass}
+          />
         </div>
 
-        <section
-          className={`${panelBackgroundColor} overflow-hidden rounded-2xl px-[18px] py-[14px]`}
+        <p
+          className={`max-w-[520px] text-[13px] leading-[22px] ${grayTextClass}`}
         >
-          <div
-            className={`mb-[8px] text-[14px] font-semibold ${accentTextClass}`}
-          >
-            {isEnglish ? "Chat Folders" : "پوشه‌های چت"}
+          {isEnglish
+            ? "Create folders for different groups of chats and quickly switch between them."
+            : "برای گروه‌های مختلف گفت‌وگو پوشه بسازید و به‌سرعت بین آن‌ها جابه‌جا شوید."}
+        </p>
+      </div>
+
+      <section
+        className={`${panelBackgroundColor} overflow-hidden rounded-2xl px-[18px] py-[14px]`}
+      >
+        <div
+          className={`mb-[8px] text-[14px] font-semibold ${accentTextClass}`}
+        >
+          {isEnglish ? "Chat Folders" : "پوشه‌های چت"}
+        </div>
+
+        <div
+          className={`flex min-h-[50px] items-center gap-[13px] border-b ${borderClass} px-[3px]`}
+        >
+          <Grip
+            size={20}
+            className="shrink-0 text-gray-500"
+          />
+
+          <div className="flex min-w-0 flex-1 items-center gap-[10px]">
+            <MessageCircle
+              size={19}
+              className={mutedTextClass}
+            />
+
+            <span className={`text-[15px] ${mainTextClass}`}>
+              {isEnglish
+                ? "All Chats"
+                : "همه گفت‌وگوها"}
+            </span>
           </div>
 
+          <span className={`text-[11px] ${grayTextClass}`}>
+            {isEnglish ? "Default" : "پیش‌فرض"}
+          </span>
+        </div>
+
+        {folders.map((folder) => (
           <div
-            className={`flex min-h-[50px] items-center gap-[13px] border-b ${borderClass} px-[3px]`}
+            key={folder.id}
+            draggable
+            onDragStart={() =>
+              setDraggedFolderId(folder.id)
+            }
+            onDragOver={(event) =>
+              event.preventDefault()
+            }
+            onDrop={() => moveFolder(folder.id)}
+            onDragEnd={() =>
+              setDraggedFolderId(null)
+            }
+            onClick={() =>
+              startEditingFolder(folder)
+            }
+            role="button"
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" ||
+                event.key === " "
+              ) {
+                event.preventDefault();
+                startEditingFolder(folder);
+              }
+            }}
+            className={`group flex min-h-[59px] cursor-pointer items-center gap-[13px] border-b ${borderClass} px-[3px] transition-colors hover:bg-white/[0.035] ${
+              draggedFolderId === folder.id
+                ? "opacity-40"
+                : ""
+            }`}
           >
             <Grip
               size={20}
-              className="shrink-0 text-gray-500"
+              className="shrink-0 cursor-grab text-gray-500"
             />
 
             <div className="flex min-w-0 flex-1 items-center gap-[10px]">
-              <MessageCircle
-                size={19}
-                className={mutedTextClass}
-              />
-
               <span
-                className={`text-[15px] ${mainTextClass}`}
-              >
-                {isEnglish
-                  ? "All Chats"
-                  : "همه گفت‌وگوها"}
-              </span>
-            </div>
-
-            <span
-              className={`text-[11px] ${grayTextClass}`}
-            >
-              {isEnglish ? "Default" : "پیش‌فرض"}
-            </span>
-          </div>
-
-          {folders.map((folder) => (
-            <div
-              key={folder.id}
-              draggable
-              onDragStart={() =>
-                setDraggedFolderId(folder.id)
-              }
-              onDragOver={(event) =>
-                event.preventDefault()
-              }
-              onDrop={() => moveFolder(folder.id)}
-              onDragEnd={() =>
-                setDraggedFolderId(null)
-              }
-              onClick={() =>
-                startEditingFolder(folder)
-              }
-              role="button"
-              tabIndex={0}
-              onKeyDown={(event) => {
-                if (
-                  event.key === "Enter" ||
-                  event.key === " "
-                ) {
-                  event.preventDefault();
-                  startEditingFolder(folder);
-                }
-              }}
-              className={`group flex min-h-[59px] cursor-pointer items-center gap-[13px] border-b ${borderClass} px-[3px] transition-colors hover:bg-white/[0.035] ${
-                draggedFolderId === folder.id
-                  ? "opacity-40"
-                  : ""
-              }`}
-            >
-              <Grip
-                size={20}
-                className="shrink-0 cursor-grab text-gray-500"
-              />
-
-              <div className="flex min-w-0 flex-1 items-center gap-[10px]">
-                <span
-                  className="flex h-[8px] w-[8px] shrink-0 rounded-full"
-                  style={{
-                    backgroundColor:
-                      folder.color || accentColor,
-                  }}
-                />
-
-                <span
-                  className={`truncate text-[15px] ${mainTextClass}`}
-                >
-                  {folder.emoji
-                    ? `${folder.name} ${folder.emoji}`
-                    : folder.name}
-                </span>
-              </div>
-
-              <span
-                className={`hidden text-[11px] sm:block ${grayTextClass}`}
-              >
-                {(folder.includedChats?.length || 0) +
-                  (folder.includedTypes?.length || 0)}{" "}
-                {isEnglish ? "filters" : "مورد"}
-              </span>
-
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-
-                  setFolderMenuId((current) =>
-                    current === folder.id
-                      ? null
-                      : folder.id
-                  );
+                className="flex h-[8px] w-[8px] shrink-0 rounded-full"
+                style={{
+                  backgroundColor:
+                    folder.color || accentColor,
                 }}
-                aria-label={
-                  isEnglish
-                    ? "Folder options"
-                    : "گزینه‌های پوشه"
-                }
-                className={`relative z-[2] rounded-full p-[8px] ${mutedTextClass} transition-colors hover:bg-white/10`}
+              />
+
+              <span
+                className={`truncate text-[15px] ${mainTextClass}`}
               >
-                <MoreVertical size={18} />
-              </button>
-
-              {folderMenuId === folder.id && (
-                <div
-                  onClick={(event) =>
-                    event.stopPropagation()
-                  }
-                  className={`absolute ${
-                    isEnglish
-                      ? "right-[8px]"
-                      : "left-[8px]"
-                  } top-[48px] z-[60] flex min-w-[145px] flex-col overflow-hidden rounded-xl py-[5px] shadow-xl ring-1 ring-black/10 ${panelBackgroundColor}`}
-                >
-                  <button
-                    type="button"
-                    onClick={() =>
-                      startEditingFolder(folder)
-                    }
-                    className={`px-[13px] py-[10px] text-start text-[13px] ${menuTextClass} hover:bg-white/10`}
-                  >
-                    {isEnglish
-                      ? "Edit Folder"
-                      : "ویرایش پوشه"}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDeleteTarget(folder);
-                      setFolderMenuId(null);
-                    }}
-                    className="px-[13px] py-[10px] text-start text-[13px] text-red-400 hover:bg-white/10"
-                  >
-                    {isEnglish
-                      ? "Remove Folder"
-                      : "حذف پوشه"}
-                  </button>
-                </div>
-              )}
+                {folder.emoji
+                  ? `${folder.name} ${folder.emoji}`
+                  : folder.name}
+              </span>
             </div>
-          ))}
 
-          <button
-            type="button"
-            onClick={startNewFolder}
-            className={`flex min-h-[48px] w-full items-center gap-[12px] px-[2px] pt-[5px] text-start transition-opacity hover:opacity-80 ${accentTextClass}`}
-          >
             <span
-              className="flex h-[23px] w-[23px] items-center justify-center rounded-full"
-              style={{
-                backgroundColor: accentColor,
+              className={`hidden text-[11px] sm:block ${grayTextClass}`}
+            >
+              {(folder.includedChats?.length || 0) +
+                (folder.includedTypes?.length || 0)}{" "}
+              {isEnglish ? "filters" : "مورد"}
+            </span>
+
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+
+                setFolderMenuId((current) =>
+                  current === folder.id
+                    ? null
+                    : folder.id
+                );
               }}
-            >
-              <Plus
-                size={17}
-                className="text-white"
-              />
-            </span>
-
-            <span className="text-[15px] font-medium">
-              {isEnglish
-                ? "Create New Folder"
-                : "ساخت پوشه جدید"}
-            </span>
-          </button>
-        </section>
-
-        <section
-          className={`${panelBackgroundColor} mt-[14px] flex min-h-[58px] items-center justify-between gap-[12px] rounded-2xl px-[18px] py-[12px]`}
-        >
-          <div className="flex min-w-0 items-center gap-[9px]">
-            <span
-              className={`text-[14px] ${mainTextClass}`}
-            >
-              {isEnglish
-                ? "Show Folder Tags"
-                : "نمایش برچسب پوشه‌ها"}
-            </span>
-
-            <LockKeyhole
-              size={15}
-              className={grayTextClass}
-            />
-          </div>
-
-          <button
-            type="button"
-            disabled
-            aria-label={
-              isEnglish
-                ? "Folder tags require Premium"
-                : "نمایش برچسب‌ها نیازمند پریمیوم است"
-            }
-            className={`relative h-[22px] w-[42px] shrink-0 cursor-not-allowed rounded-full ${
-              isDark
-                ? "bg-[#454545]"
-                : "bg-[#c9c9c9]"
-            }`}
-          >
-            <span
-              className={`absolute top-[3px] ${
+              aria-label={
                 isEnglish
-                  ? "left-[3px]"
-                  : "right-[3px]"
-              } flex h-[16px] w-[16px] items-center justify-center rounded-full bg-white`}
+                  ? "Folder options"
+                  : "گزینه‌های پوشه"
+              }
+              className={`relative z-[2] rounded-full p-[8px] ${mutedTextClass} transition-colors hover:bg-white/10`}
             >
-              <LockKeyhole
-                size={9}
-                className="text-gray-500"
-              />
-            </span>
-          </button>
-        </section>
+              <MoreVertical size={18} />
+            </button>
 
-        <p
-          className={`px-[13px] pt-[9px] text-[11.5px] leading-[19px] ${grayTextClass}`}
+            {folderMenuId === folder.id && (
+              <div
+                onClick={(event) =>
+                  event.stopPropagation()
+                }
+                className={`absolute ${
+                  isEnglish
+                    ? "right-[8px]"
+                    : "left-[8px]"
+                } top-[48px] z-[60] flex min-w-[145px] flex-col overflow-hidden rounded-xl py-[5px] shadow-xl ring-1 ring-black/10 ${panelBackgroundColor}`}
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    startEditingFolder(folder)
+                  }
+                  className={`px-[13px] py-[10px] text-start text-[13px] ${menuTextClass} hover:bg-white/10`}
+                >
+                  {isEnglish
+                    ? "Edit Folder"
+                    : "ویرایش پوشه"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeleteTarget(folder);
+                    setFolderMenuId(null);
+                  }}
+                  className="px-[13px] py-[10px] text-start text-[13px] text-red-400 hover:bg-white/10"
+                >
+                  {isEnglish
+                    ? "Remove Folder"
+                    : "حذف پوشه"}
+                </button>
+              </div>
+            )}
+          </div>
+        ))}
+
+        <button
+          type="button"
+          onClick={startNewFolder}
+          className={`flex min-h-[48px] w-full items-center gap-[12px] px-[2px] pt-[5px] text-start transition-opacity hover:opacity-80 ${accentTextClass}`}
         >
-          {isEnglish
-            ? "Subscribe to Telegraph Premium to display folder names beside each chat in the chat list."
-            : "برای نمایش نام پوشه در کنار هر گفت‌وگو در فهرست چت‌ها، به اشتراک Telegraph Premium نیاز دارید."}
-        </p>
-      </div>
-    </>
+          <span
+            className="flex h-[23px] w-[23px] items-center justify-center rounded-full"
+            style={{
+              backgroundColor: accentColor,
+            }}
+          >
+            <Plus size={17} className="text-white" />
+          </span>
+
+          <span className="text-[15px] font-medium">
+            {isEnglish
+              ? "Create New Folder"
+              : "ساخت پوشه جدید"}
+          </span>
+        </button>
+      </section>
+
+      <section
+        className={`${panelBackgroundColor} mt-[14px] flex min-h-[58px] items-center justify-between gap-[12px] rounded-2xl px-[18px] py-[12px]`}
+      >
+        <div className="flex min-w-0 items-center gap-[9px]">
+          <span className={`text-[14px] ${mainTextClass}`}>
+            {isEnglish
+              ? "Show Folder Tags"
+              : "نمایش برچسب پوشه‌ها"}
+          </span>
+
+          <LockKeyhole
+            size={15}
+            className={grayTextClass}
+          />
+        </div>
+
+        <button
+          type="button"
+          disabled
+          aria-label={
+            isEnglish
+              ? "Folder tags require Premium"
+              : "نمایش برچسب‌ها نیازمند پریمیوم است"
+          }
+          className={`relative h-[22px] w-[42px] shrink-0 cursor-not-allowed rounded-full ${
+            isDark
+              ? "bg-[#454545]"
+              : "bg-[#c9c9c9]"
+          }`}
+        >
+          <span
+            className={`absolute top-[3px] ${
+              isEnglish
+                ? "left-[3px]"
+                : "right-[3px]"
+            } flex h-[16px] w-[16px] items-center justify-center rounded-full bg-white`}
+          >
+            <LockKeyhole
+              size={9}
+              className="text-gray-500"
+            />
+          </span>
+        </button>
+      </section>
+
+      <p
+        className={`px-[13px] pt-[9px] text-[11.5px] leading-[19px] ${grayTextClass}`}
+      >
+        {isEnglish
+          ? "Subscribe to Telegraph Premium to display folder names beside each chat in the chat list."
+          : "برای نمایش نام پوشه در کنار هر گفت‌وگو در فهرست چت‌ها، به اشتراک Telegraph Premium نیاز دارید."}
+      </p>
+    </div>
   );
 
   const renderEditorView = () => (
@@ -1221,7 +1209,7 @@ export default function ChatFolders({
 
         <button
           type="button"
-          onClick={() => openChatPicker("include")}
+          onClick={openChatPicker}
           className={`flex min-h-[48px] w-full items-center gap-[12px] text-start ${accentTextClass}`}
         >
           <MessageCircle
@@ -1245,47 +1233,6 @@ export default function ChatFolders({
         {isEnglish
           ? "Choose chats or chat types that will appear in this folder."
           : "چت‌ها یا نوع گفت‌وگوهایی را انتخاب کنید که در این پوشه نمایش داده می‌شوند."}
-      </p>
-
-      <section
-        className={`${panelBackgroundColor} mt-[14px] overflow-hidden rounded-2xl px-[18px] py-[14px]`}
-      >
-        <div
-          className={`mb-[7px] text-[13px] font-semibold ${accentTextClass}`}
-        >
-          {isEnglish
-            ? "Excluded Chats"
-            : "چت‌های مستثناشده"}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => openChatPicker("exclude")}
-          className={`flex min-h-[48px] w-full items-center gap-[12px] text-start ${accentTextClass}`}
-        >
-          <MessageCircle
-            size={22}
-            strokeWidth={1.7}
-          />
-
-          <span className="text-[15px] font-medium">
-            {isEnglish
-              ? "Add Chats to Exclude"
-              : "افزودن چت برای استثنا"}
-          </span>
-
-          <Plus size={17} className="ms-auto" />
-        </button>
-
-        {renderSelectedEntries("exclude")}
-      </section>
-
-      <p
-        className={`px-[13px] pt-[8px] text-[11.5px] leading-[19px] ${grayTextClass}`}
-      >
-        {isEnglish
-          ? "Choose chats or chat types that will not appear in this folder."
-          : "چت‌ها یا نوع گفت‌وگوهایی را انتخاب کنید که در این پوشه نمایش داده نشوند."}
       </p>
 
       <section
@@ -1432,7 +1379,8 @@ export default function ChatFolders({
     </div>
   );
 
-  const renderPickerView = () => {
+  // محتوای صفحه انتخاب چت؛ هدر و نوار پایین بیرون از این بخش قرار دارند.
+  const renderPickerContent = () => {
     const selectedTypeField =
       pickerMode === "include"
         ? "includedTypes"
@@ -1448,14 +1396,21 @@ export default function ChatFolders({
 
     return (
       <div
-        className="mt-[82px] pb-[105px]"
+        className="px-[15px] pb-[30px] pt-[120px]"
         dir={isEnglish ? "ltr" : "rtl"}
       >
+        {/* Search */}
         <div
-          className={`mx-[15px] mb-[12px] flex items-center gap-[10px] rounded-xl px-[13px] py-[10px] ${panelBackgroundColor}`}
+          className={`mb-[22px] flex h-[54px] items-center gap-[11px] rounded-2xl border ${borderClass} px-[15px] shadow-sm transition-all focus-within:ring-2`}
+          style={{
+            backgroundColor: isDark
+              ? "rgba(255,255,255,0.045)"
+              : "#ffffff",
+            "--tw-ring-color": `${accentColor}55`,
+          }}
         >
           <Search
-            size={19}
+            size={20}
             className={grayTextClass}
           />
 
@@ -1467,11 +1422,11 @@ export default function ChatFolders({
             }
             placeholder={
               isEnglish
-                ? "Search for users and groups..."
-                : "جست‌وجوی کاربران و گروه‌ها..."
+                ? "Search people, groups and channels..."
+                : "جست‌وجوی افراد، گروه‌ها و کانال‌ها..."
             }
             className={`min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-gray-500 ${mainTextClass}`}
-            autoFocus
+            autoFocus={view === "picker"}
           />
 
           {searchValue && (
@@ -1483,24 +1438,48 @@ export default function ChatFolders({
                   ? "Clear search"
                   : "پاک کردن جست‌وجو"
               }
-              className={grayTextClass}
+              className={`flex h-[28px] w-[28px] items-center justify-center rounded-full ${subtleBackgroundClass} ${grayTextClass}`}
             >
-              <X size={17} />
+              <X size={15} />
             </button>
           )}
         </div>
 
-        <div className="px-[15px]">
-          <div
-            className={`mb-[5px] px-[5px] text-[12px] font-medium ${grayTextClass}`}
-          >
-            {isEnglish
-              ? "Chat types"
-              : "نوع گفت‌وگو"}
+        {/* Chat types */}
+        <div className="mb-[22px]">
+          <div className="mb-[10px] flex items-center justify-between px-[3px]">
+            <div className="flex flex-col gap-[3px]">
+              <span
+                className={`text-[14px] font-semibold ${mainTextClass}`}
+              >
+                {isEnglish ? "Chat types" : "نوع گفت‌وگو"}
+              </span>
+
+              <span
+                className={`text-[11px] ${grayTextClass}`}
+              >
+                {isEnglish
+                  ? "Choose the types to include"
+                  : "نوع گفت‌وگوهای موردنظر را انتخاب کنید"}
+              </span>
+            </div>
+
+            {selectedTypes.length > 0 && (
+              <span
+                className="rounded-full px-[10px] py-[5px] text-[11px] font-semibold"
+                style={{
+                  color: accentColor,
+                  backgroundColor: `${accentColor}18`,
+                }}
+              >
+                {selectedTypes.length}{" "}
+                {isEnglish ? "selected" : "انتخاب‌شده"}
+              </span>
+            )}
           </div>
 
           <section
-            className={`${panelBackgroundColor} overflow-hidden rounded-xl px-[14px]`}
+            className={`${panelBackgroundColor} overflow-hidden rounded-2xl border ${borderClass} px-[13px] shadow-sm`}
           >
             {CHAT_TYPE_OPTIONS.map((option, index) => {
               const Icon = option.icon;
@@ -1515,15 +1494,20 @@ export default function ChatFolders({
                   onClick={() =>
                     toggleChatType(option.key)
                   }
-                  className={`flex min-h-[55px] w-full items-center gap-[12px] text-start ${
-                    index !==
-                    CHAT_TYPE_OPTIONS.length - 1
+                  aria-pressed={selected}
+                  className={`flex min-h-[61px] w-full items-center gap-[12px] text-start transition-colors ${
+                    index !== CHAT_TYPE_OPTIONS.length - 1
                       ? `border-b ${borderClass}`
                       : ""
                   }`}
+                  style={{
+                    backgroundColor: selected
+                      ? `${accentColor}0c`
+                      : "transparent",
+                  }}
                 >
                   <span
-                    className="flex h-[37px] w-[37px] shrink-0 items-center justify-center rounded-full text-white"
+                    className="flex h-[39px] w-[39px] shrink-0 items-center justify-center rounded-[13px] text-white shadow-sm"
                     style={{
                       backgroundColor: option.color,
                     }}
@@ -1541,12 +1525,12 @@ export default function ChatFolders({
                   </span>
 
                   <span
-                    className={`flex h-[21px] w-[21px] items-center justify-center rounded-full border transition-colors ${
+                    className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border transition-all ${
                       selected
                         ? "border-transparent text-white"
                         : isDark
-                          ? "border-white/25 text-transparent"
-                          : "border-black/20 text-transparent"
+                          ? "border-white/20 text-transparent"
+                          : "border-black/15 text-transparent"
                     }`}
                     style={
                       selected
@@ -1565,26 +1549,40 @@ export default function ChatFolders({
               );
             })}
           </section>
+        </div>
 
-          <div className="mb-[6px] mt-[17px] flex items-center justify-between px-[5px]">
-            <span
-              className={`text-[12px] font-medium ${grayTextClass}`}
-            >
-              {isEnglish
-                ? "Chats"
-                : "گفت‌وگوها"}
-            </span>
+        {/* Chats */}
+        <div>
+          <div className="mb-[10px] flex items-center justify-between px-[3px]">
+            <div className="flex flex-col gap-[3px]">
+              <span
+                className={`text-[14px] font-semibold ${mainTextClass}`}
+              >
+                {isEnglish ? "Chats" : "گفت‌وگوها"}
+              </span>
+
+              <span
+                className={`text-[11px] ${grayTextClass}`}
+              >
+                {isEnglish
+                  ? "Select up to 100 chats"
+                  : "حداکثر ۱۰۰ گفت‌وگو انتخاب کنید"}
+              </span>
+            </div>
 
             <span
-              className={`text-[11px] ${grayTextClass}`}
+              className="rounded-full px-[10px] py-[5px] text-[11px] font-semibold tabular-nums"
+              style={{
+                color: accentColor,
+                backgroundColor: `${accentColor}18`,
+              }}
             >
-              {selectedChats.length}/
-              {MAX_SELECTED_CHATS}
+              {selectedChats.length}/{MAX_SELECTED_CHATS}
             </span>
           </div>
 
           <section
-            className={`${panelBackgroundColor} overflow-hidden rounded-xl px-[14px]`}
+            className={`${panelBackgroundColor} overflow-hidden rounded-2xl border ${borderClass} px-[13px] shadow-sm`}
           >
             {filteredChats.length ? (
               filteredChats.map((chat, index) => {
@@ -1602,25 +1600,31 @@ export default function ChatFolders({
                     key={chat.id}
                     type="button"
                     disabled={isLimitReached}
+                    aria-pressed={selected}
                     onClick={() =>
                       toggleChat(chat.id)
                     }
-                    className={`flex min-h-[65px] w-full items-center gap-[12px] text-start transition-opacity ${
+                    className={`flex min-h-[68px] w-full items-center gap-[12px] text-start transition-colors ${
                       index !== filteredChats.length - 1
                         ? `border-b ${borderClass}`
                         : ""
                     } ${
                       isLimitReached
-                        ? "cursor-not-allowed opacity-40"
-                        : ""
+                        ? "cursor-not-allowed opacity-35"
+                        : "hover:bg-white/[0.035] active:bg-white/[0.06]"
                     }`}
+                    style={{
+                      backgroundColor: selected
+                        ? `${accentColor}0c`
+                        : "transparent",
+                    }}
                   >
                     {renderAvatar(
                       chat,
-                      "h-[43px] w-[43px]"
+                      "h-[44px] w-[44px]"
                     )}
 
-                    <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                    <span className="flex min-w-0 flex-1 flex-col gap-[4px]">
                       <span
                         className={`truncate text-[14px] font-medium ${mainTextClass}`}
                       >
@@ -1643,12 +1647,12 @@ export default function ChatFolders({
                     </span>
 
                     <span
-                      className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border transition-colors ${
+                      className={`flex h-[23px] w-[23px] shrink-0 items-center justify-center rounded-full border transition-all ${
                         selected
                           ? "border-transparent text-white"
                           : isDark
-                            ? "border-white/25 text-transparent"
-                            : "border-black/20 text-transparent"
+                            ? "border-white/20 text-transparent"
+                            : "border-black/15 text-transparent"
                       }`}
                       style={
                         selected
@@ -1667,270 +1671,314 @@ export default function ChatFolders({
                 );
               })
             ) : (
-              <div
-                className={`px-[12px] py-[25px] text-center text-[12px] leading-[20px] ${grayTextClass}`}
-              >
-                {normalizedChats.length
-                  ? isEnglish
-                    ? "No chats match your search."
-                    : "گفت‌وگویی با این مشخصات پیدا نشد."
-                  : isEnglish
-                    ? "No chat data was provided to this component. Pass your conversations or contacts in the availableChats prop."
-                    : "اطلاعات چت‌ها به این کامپوننت ارسال نشده است. آرایه گفت‌وگوها یا مخاطبین را از طریق prop به نام availableChats ارسال کنید."}
+              <div className="flex min-h-[190px] flex-col items-center justify-center px-[20px] text-center">
+                <div
+                  className={`mb-[12px] flex h-[55px] w-[55px] items-center justify-center rounded-2xl ${subtleBackgroundClass}`}
+                >
+                  <Search
+                    size={25}
+                    className={grayTextClass}
+                  />
+                </div>
+
+                <p
+                  className={`text-[14px] font-medium ${mainTextClass}`}
+                >
+                  {normalizedChats.length
+                    ? isEnglish
+                      ? "No chats found"
+                      : "گفت‌وگویی پیدا نشد"
+                    : isEnglish
+                      ? "No chat data available"
+                      : "اطلاعات گفت‌وگوها در دسترس نیست"}
+                </p>
+
+                <p
+                  className={`mt-[6px] max-w-[260px] text-[11px] leading-[19px] ${grayTextClass}`}
+                >
+                  {normalizedChats.length
+                    ? isEnglish
+                      ? "Try another name, username or phone number."
+                      : "نام، نام کاربری یا شماره دیگری را جست‌وجو کنید."
+                    : isEnglish
+                      ? "Pass your conversations or contacts through the availableChats prop."
+                      : "آرایه گفت‌وگوها یا مخاطبین را از طریق prop به نام availableChats ارسال کنید."}
+                </p>
               </div>
             )}
           </section>
-        </div>
-
-        <div
-          className={`fixed bottom-0 z-[45] flex ${
-            isB ? "w-full min-md:w-2/3" : "w-full"
-          } items-center justify-between gap-[12px] border-t px-[18px] py-[12px] ${
-            isDark
-              ? "border-white/10 bg-[#111111]/95"
-              : "border-black/10 bg-white/95"
-          } backdrop-blur-xl`}
-        >
-          <div className="flex min-w-0 flex-col gap-[2px]">
-            <span
-              className={`text-[13px] font-medium ${mainTextClass}`}
-            >
-              {isEnglish
-                ? pickerMode === "include"
-                  ? "Include Chats"
-                  : "Exclude Chats"
-                : pickerMode === "include"
-                  ? "افزودن چت‌ها"
-                  : "استثنا کردن چت‌ها"}
-            </span>
-
-            <span
-              className={`text-[11px] ${grayTextClass}`}
-            >
-              {selectedChats.length}{" "}
-              {isEnglish
-                ? "selected"
-                : "انتخاب‌شده"}
-              {selectedTypes.length
-                ? ` · ${selectedTypes.length} ${
-                    isEnglish ? "types" : "نوع"
-                  }`
-                : ""}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setSearchValue("");
-              setView("editor");
-            }}
-            aria-label={
-              isEnglish ? "Done" : "تأیید"
-            }
-            className="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-full text-white shadow-lg transition-transform hover:scale-105"
-            style={{
-              backgroundColor: accentColor,
-            }}
-          >
-            <Check
-              size={23}
-              strokeWidth={2.5}
-            />
-          </button>
         </div>
       </div>
     );
   };
 
-  const panelTitle =
-    view === "picker"
+  const editorTitle = editingId
+    ? draft.name ||
+      (isEnglish ? "Edit Folder" : "ویرایش پوشه")
+    : isEnglish
+      ? "New Folder"
+      : "پوشه جدید";
+
+  const pickerTitle =
+    pickerMode === "include"
       ? isEnglish
-        ? pickerMode === "include"
-          ? "Include Chats"
-          : "Exclude Chats"
-        : pickerMode === "include"
-          ? "افزودن چت‌ها"
-          : "چت‌های مستثنا"
-      : editingId
-        ? draft.name ||
-          (isEnglish
-            ? "Edit Folder"
-            : "ویرایش پوشه")
-        : isEnglish
-          ? "New Folder"
-          : "پوشه جدید";
+        ? "Add Chats"
+        : "افزودن چت‌ها"
+      : isEnglish
+        ? "Exclude Chats"
+        : "چت‌های مستثنا";
+
+  // هدر مستقل؛ دیگر داخل المنت اسکرول‌پذیر قرار نمی‌گیرد.
+  const renderSlidingHeader = ({
+    title,
+    scrolled,
+    onAction,
+    actionLabel,
+    showAction = false,
+  }) => (
+    <header
+      className={`absolute top-0 z-[40] flex h-[110px] items-center justify-between px-[15px] ${
+        isB
+          ? "w-full min-md:w-2/3"
+          : "w-full"
+      } ${mainTextClass}`}
+    >
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 backdrop-blur-[7px] transition-opacity duration-300 ease-out ${
+          scrolled ? "opacity-100" : "opacity-0"
+        }`}
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%)",
+          maskImage:
+            "linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%)",
+        }}
+      />
+
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 backdrop-blur-[3.5px] transition-opacity duration-300 ease-out ${
+          scrolled ? "opacity-100" : "opacity-0"
+        }`}
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to bottom, #000 0%, #000 35%, transparent 75%)",
+          maskImage:
+            "linear-gradient(to bottom, #000 0%, #000 35%, transparent 75%)",
+        }}
+      />
+
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 bg-linear-to-b transition-opacity duration-300 ease-out ${
+          isDark
+            ? "from-[#000]/55 via-[#000]/20"
+            : "from-[#ffffff]/55 via-[#ffffff]/20"
+        } to-transparent ${
+          scrolled ? "opacity-100" : "opacity-0"
+        }`}
+      />
+
+      <button
+        type="button"
+        onClick={handleBack}
+        aria-label={
+          isEnglish
+            ? "Back"
+            : "بازگشت"
+        }
+        className={`absolute left-[15px] top-[14px] z-[50] flex h-[40px] w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full outline-1 outline-white/10 -outline-offset-1 ${
+          isDark
+            ? "bg-[#151515]"
+            : "bg-[#edebeb]"
+        }`}
+      >
+        <ArrowRight
+          size={20}
+          className={isEnglish ? "" : "rotate-180"}
+        />
+      </button>
+
+      <span className="relative mx-auto -mt-[41px] max-w-[calc(100%-145px)] truncate text-center text-[17px] font-bold">
+        {title}
+      </span>
+
+      {showAction ? (
+        <button
+          type="button"
+          onClick={onAction}
+          aria-label={actionLabel}
+          className="absolute right-[15px] top-[14px] z-[50] flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full text-white"
+          style={{
+            backgroundColor: accentColor,
+          }}
+        >
+          <Check size={21} />
+        </button>
+      ) : (
+        <div className="absolute right-[15px] top-[14px] z-[50] h-[40px] w-[40px] shrink-0" />
+      )}
+    </header>
+  );
 
   return (
     <div
       className={`relative h-screen w-full min-w-0 max-w-full overflow-hidden ${pageBackgroundColor}`}
     >
-      {/* صفحه اصلی پوشه‌ها - همیشه در پس‌زمینه باقی می‌ماند */}
+      {/* صفحه اصلی؛ هدر بیرون از scroll container */}
+      <header
+        className={`absolute left-0 right-0 top-0 z-[40] flex h-[110px] items-center justify-between px-[15px] ${
+          isB
+            ? "w-full min-md:w-2/3"
+            : "w-full"
+        } ${mainTextClass}`}
+      >
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 backdrop-blur-[7px] transition-opacity duration-300 ease-out ${
+            isMainScrolled ? "opacity-100" : "opacity-0"
+          }`}
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%)",
+            maskImage:
+              "linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%)",
+          }}
+        />
+
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 backdrop-blur-[3.5px] transition-opacity duration-300 ease-out ${
+            isMainScrolled ? "opacity-100" : "opacity-0"
+          }`}
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(to bottom, #000 0%, #000 35%, transparent 75%)",
+            maskImage:
+              "linear-gradient(to bottom, #000 0%, #000 35%, transparent 75%)",
+          }}
+        />
+
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 bg-linear-to-b transition-opacity duration-300 ease-out ${
+            isDark
+              ? "from-[#000]/55 via-[#000]/20"
+              : "from-[#ffffff]/55 via-[#ffffff]/20"
+          } to-transparent ${
+            isMainScrolled ? "opacity-100" : "opacity-0"
+          }`}
+        />
+
+        <button
+          type="button"
+          onClick={handleBack}
+          aria-label={
+            isEnglish
+              ? "Back"
+              : "بازگشت"
+          }
+          className={`absolute left-[15px] top-[14px] z-[50] flex h-[40px] w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full outline-1 outline-white/10 -outline-offset-1 ${
+            isDark
+              ? "bg-[#151515]"
+              : "bg-[#edebeb]"
+          }`}
+        >
+          <ArrowRight
+            size={20}
+            className={isEnglish ? "" : "rotate-180"}
+          />
+        </button>
+
+        <span className="relative mx-auto -mt-[41px] max-w-[calc(100%-145px)] truncate text-center text-[17px] font-bold">
+          {isEnglish
+            ? "Chat Folders"
+            : "پوشه‌های چت"}
+        </span>
+
+        <div
+          className={`${
+            isMenuOpen
+              ? `min-w-[160px] h-auto px-[15px] py-[10px] rounded-2xl ${
+                  isDark
+                    ? "bg-[#151515]"
+                    : "bg-[#edebeb]"
+                }`
+              : `w-[85px] h-[40px] px-[12.5px] rounded-3xl ${
+                  isDark
+                    ? "bg-[#151515]"
+                    : "bg-[#edebeb]"
+                }`
+          } absolute right-[15px] top-[14px] z-[50] flex items-center justify-between outline-1 outline-white/10 -outline-offset-1 transition-all duration-100 ease-in-out`}
+        >
+          {!isMenuOpen && (
+            <span className="transition-opacity duration-100">
+              <Search size={20} />
+            </span>
+          )}
+
+          {!isMenuOpen && (
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen(true)}
+              aria-label={
+                isEnglish
+                  ? "More options"
+                  : "گزینه‌های بیشتر"
+              }
+              className="transition-opacity duration-100"
+            >
+              <EllipsisVertical size={20} />
+            </button>
+          )}
+
+          {isMenuOpen && (
+            <button
+              type="button"
+              onClick={startNewFolder}
+              className="flex w-full items-center gap-[10px] text-left transition-opacity duration-100"
+            >
+              <Plus
+                size={20}
+                className={accentTextClass}
+              />
+
+              <span
+                className={`text-[13px] tracking-wide ${menuTextClass}`}
+              >
+                {isEnglish
+                  ? "Create New Folder"
+                  : "ساخت پوشه جدید"}
+              </span>
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* محتوای اسکرول‌پذیر صفحه اصلی */}
       <div
         onScroll={handleMainScroll}
-        className={`relative h-screen w-full min-w-0 max-w-full overflow-x-hidden overflow-y-auto overscroll-contain pb-[30px] transition-colors duration-200 ${pageBackgroundColor}`}
+        className={`absolute inset-0 z-[1] h-screen w-full overflow-x-hidden overflow-y-auto overscroll-contain pb-[30px] transition-colors duration-200 ${pageBackgroundColor}`}
       >
-        {/* Main Header */}
-        <header
-          className={`fixed top-0 z-[40] flex h-[110px] items-center justify-between px-[15px] ${
-            isB
-              ? "w-full min-md:w-2/3"
-              : "w-full"
-          } ${mainTextClass}`}
-        >
-          {/* Main blur */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 backdrop-blur-[7px] transition-opacity duration-300 ease-out ${
-              isMainScrolled
-                ? "opacity-100"
-                : "opacity-0"
-            }`}
-            style={{
-              WebkitMaskImage:
-                "linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%)",
-              maskImage:
-                "linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%)",
-            }}
-          />
-
-          {/* Secondary blur */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 backdrop-blur-[3.5px] transition-opacity duration-300 ease-out ${
-              isMainScrolled
-                ? "opacity-100"
-                : "opacity-0"
-            }`}
-            style={{
-              WebkitMaskImage:
-                "linear-gradient(to bottom, #000 0%, #000 35%, transparent 75%)",
-              maskImage:
-                "linear-gradient(to bottom, #000 0%, #000 35%, transparent 75%)",
-            }}
-          />
-
-          {/* Gradient overlay */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 bg-linear-to-b transition-opacity duration-300 ease-out ${
-              isDark
-                ? "from-[#000]/55 via-[#000]/20"
-                : "from-[#ffffff]/55 via-[#ffffff]/20"
-            } to-transparent ${
-              isMainScrolled
-                ? "opacity-100"
-                : "opacity-0"
-            }`}
-          />
-
-          {/* Back button */}
-          <button
-            type="button"
-            onClick={handleBack}
-            aria-label={
-              isEnglish
-                ? "Back"
-                : "بازگشت"
-            }
-            className={`absolute left-[15px] top-[14px] z-[50] flex h-[40px] w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full outline-1 outline-white/10 -outline-offset-1 ${
-              isDark
-                ? "bg-[#151515]"
-                : "bg-[#edebeb]"
-            }`}
-          >
-            <ArrowRight
-              size={20}
-              className={isEnglish ? "" : "rotate-180"}
-            />
-          </button>
-
-          {/* Main title */}
-          <span className="relative mx-auto -mt-[41px] max-w-[calc(100%-145px)] truncate text-center text-[17px] font-bold">
-            {isEnglish
-              ? "Chat Folders"
-              : "پوشه‌های چت"}
-          </span>
-
-          {/* Main header actions */}
-          <div
-            className={`${
-              isMenuOpen
-                ? `min-w-[160px] h-auto px-[15px] py-[10px] rounded-2xl ${
-                    isDark
-                      ? "bg-[#151515]"
-                      : "bg-[#edebeb]"
-                  }`
-                : `w-[85px] h-[40px] px-[12.5px] rounded-3xl ${
-                    isDark
-                      ? "bg-[#151515]"
-                      : "bg-[#edebeb]"
-                  }`
-            } absolute right-[15px] top-[14px] z-[50] flex items-center justify-between outline-1 outline-white/10 -outline-offset-1 transition-all duration-100 ease-in-out`}
-          >
-            {!isMenuOpen && (
-              <span className="transition-opacity duration-100">
-                <Search size={20} />
-              </span>
-            )}
-
-            {!isMenuOpen && (
-              <button
-                type="button"
-                onClick={() => setIsMenuOpen(true)}
-                aria-label={
-                  isEnglish
-                    ? "More options"
-                    : "گزینه‌های بیشتر"
-                }
-                className="transition-opacity duration-100"
-              >
-                <EllipsisVertical size={20} />
-              </button>
-            )}
-
-            {isMenuOpen && (
-              <button
-                type="button"
-                onClick={startNewFolder}
-                className="flex w-full items-center gap-[10px] text-left transition-opacity duration-100"
-              >
-                <Plus
-                  size={20}
-                  className={accentTextClass}
-                />
-
-                <span
-                  className={`text-[13px] tracking-wide ${menuTextClass}`}
-                >
-                  {isEnglish
-                    ? "Create New Folder"
-                    : "ساخت پوشه جدید"}
-                </span>
-              </button>
-            )}
-          </div>
-        </header>
-
-        {/* Header menu backdrop */}
-        {isMenuOpen && (
-          <button
-            type="button"
-            aria-label={
-              isEnglish
-                ? "Close menu"
-                : "بستن منو"
-            }
-            onClick={() => setIsMenuOpen(false)}
-            className="fixed inset-0 z-[35] cursor-default"
-          />
-        )}
-
-        {/* Main list is never replaced by the editor */}
         {renderListView()}
       </div>
 
-      {/* Independent sliding panel for create / edit / picker */}
+      {/* Header menu backdrop */}
+      {isMenuOpen && (
+        <button
+          type="button"
+          aria-label={
+            isEnglish
+              ? "Close menu"
+              : "بستن منو"
+          }
+          onClick={() => setIsMenuOpen(false)}
+          className="fixed inset-0 z-[35] cursor-default"
+        />
+      )}
+
+      {/* پنل اصلی ساخت و ویرایش */}
       <div
         onTransitionEnd={handlePanelTransitionEnd}
         aria-hidden={!isPanelOpen}
@@ -1959,115 +2007,147 @@ export default function ChatFolders({
         }}
       >
         <div
-          onScroll={handlePanelScroll}
-          className={`relative h-screen w-full overflow-x-hidden overflow-y-auto overscroll-contain pb-[30px] ${pageBackgroundColor}`}
+          className={`relative h-screen w-full overflow-hidden ${pageBackgroundColor}`}
         >
-          {/* Sliding panel header */}
-          <header
-            className={`fixed top-0 z-[40] flex h-[110px] items-center justify-between px-[15px] ${
-              isB
-                ? "w-full min-md:w-2/3"
-                : "w-full"
-            } ${mainTextClass}`}
-          >
-            {/* Main blur */}
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 backdrop-blur-[7px] transition-opacity duration-300 ease-out ${
-                isPanelScrolled
-                  ? "opacity-100"
-                  : "opacity-0"
-              }`}
-              style={{
-                WebkitMaskImage:
-                  "linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%)",
-                maskImage:
-                  "linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%)",
-              }}
-            />
-
-            {/* Secondary blur */}
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 backdrop-blur-[3.5px] transition-opacity duration-300 ease-out ${
-                isPanelScrolled
-                  ? "opacity-100"
-                  : "opacity-0"
-              }`}
-              style={{
-                WebkitMaskImage:
-                  "linear-gradient(to bottom, #000 0%, #000 35%, transparent 75%)",
-                maskImage:
-                  "linear-gradient(to bottom, #000 0%, #000 35%, transparent 75%)",
-              }}
-            />
-
-            {/* Gradient overlay */}
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 bg-linear-to-b transition-opacity duration-300 ease-out ${
-                isDark
-                  ? "from-[#000]/55 via-[#000]/20"
-                  : "from-[#ffffff]/55 via-[#ffffff]/20"
-              } to-transparent ${
-                isPanelScrolled
-                  ? "opacity-100"
-                  : "opacity-0"
-              }`}
-            />
-
-            {/* Panel back button */}
-            <button
-              type="button"
-              onClick={handleBack}
-              aria-label={
-                isEnglish
-                  ? "Back"
-                  : "بازگشت"
+          {/* صفحه ویرایش پوشه */}
+          <div
+            aria-hidden={view !== "editor"}
+            className={`
+              absolute
+              inset-0
+              z-[1]
+              h-screen
+              w-full
+              overflow-hidden
+              transform-gpu
+              will-change-transform
+              transition-transform
+              duration-300
+              ease-[cubic-bezier(0.22,1,0.36,1)]
+              ${pageBackgroundColor}
+              ${
+                view === "editor"
+                  ? "translate-x-0 pointer-events-auto"
+                  : "-translate-x-full pointer-events-none"
               }
-              className={`absolute left-[15px] top-[14px] z-[50] flex h-[40px] w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full outline-1 outline-white/10 -outline-offset-1 ${
-                isDark
-                  ? "bg-[#151515]"
-                  : "bg-[#edebeb]"
-              }`}
+            `}
+          >
+            {renderSlidingHeader({
+              title: editorTitle,
+              scrolled: isPanelScrolled,
+              showAction: true,
+              actionLabel: isEnglish
+                ? "Save folder"
+                : "ذخیره پوشه",
+              onAction: saveDraft,
+            })}
+
+            {/* هدر بیرون از این بخش است؛ فقط این بخش اسکرول می‌شود. */}
+            <div
+              onScroll={handlePanelScroll}
+              className={`absolute inset-0 z-[1] h-screen w-full overflow-x-hidden overflow-y-auto overscroll-contain pb-[30px] ${pageBackgroundColor}`}
             >
-              <ArrowRight
-                size={20}
-                className={isEnglish ? "" : "rotate-180"}
-              />
-            </button>
+              {renderEditorView()}
+            </div>
+          </div>
 
-            {/* Panel dynamic title */}
-            <span className="relative mx-auto -mt-[41px] max-w-[calc(100%-145px)] truncate text-center text-[17px] font-bold">
-              {panelTitle}
-            </span>
+          {/* صفحه مستقل انتخاب چت */}
+          <div
+            aria-hidden={view !== "picker"}
+            className={`
+              absolute
+              inset-0
+              z-[2]
+              h-screen
+              w-full
+              overflow-hidden
+              transform-gpu
+              will-change-transform
+              transition-transform
+              duration-300
+              ease-[cubic-bezier(0.22,1,0.36,1)]
+              ${pageBackgroundColor}
+              ${
+                view === "picker"
+                  ? "translate-x-0 pointer-events-auto"
+                  : "translate-x-full pointer-events-none"
+              }
+            `}
+          >
+            {renderSlidingHeader({
+              title: pickerTitle,
+              scrolled: isPickerScrolled,
+              showAction: true,
+              actionLabel: isEnglish
+                ? "Done"
+                : "تأیید",
+              onAction: closeChatPicker,
+            })}
 
-            {/* Panel action */}
-            {view === "editor" ? (
+            {/* محتوای انتخاب چت */}
+            <div
+              onScroll={handlePickerScroll}
+              className={`absolute inset-0 z-[1] h-screen w-full overflow-x-hidden overflow-y-auto overscroll-contain pb-[115px] ${pageBackgroundColor}`}
+            >
+              {renderPickerContent()}
+            </div>
+
+            {/* نوار تأیید مستقل از محتوای اسکرول‌پذیر */}
+            <div
+              className={`absolute bottom-0 left-0 right-0 z-[45] flex ${
+                isB ? "w-full min-md:w-2/3" : "w-full"
+              } items-center justify-between gap-[12px] border-t px-[18px] py-[12px] ${
+                isDark
+                  ? "border-white/10 bg-[#111111]/95"
+                  : "border-black/10 bg-white/95"
+              } backdrop-blur-xl`}
+            >
+              <div className="flex min-w-0 flex-col gap-[3px]">
+                <span
+                  className={`text-[13px] font-semibold ${mainTextClass}`}
+                >
+                  {(draft.includedChats?.length || 0) +
+                    (draft.includedTypes?.length || 0)}{" "}
+                  {isEnglish
+                    ? "items selected"
+                    : "مورد انتخاب‌شده"}
+                </span>
+
+                <span
+                  className={`text-[11px] ${grayTextClass}`}
+                >
+                  {draft.includedChats?.length || 0}{" "}
+                  {isEnglish
+                    ? "chats"
+                    : "گفت‌وگو"}
+                  {(draft.includedTypes?.length || 0) > 0
+                    ? ` · ${draft.includedTypes.length} ${
+                        isEnglish ? "types" : "نوع"
+                      }`
+                    : ""}
+                </span>
+              </div>
+
               <button
                 type="button"
-                onClick={saveDraft}
+                onClick={closeChatPicker}
                 aria-label={
-                  isEnglish
-                    ? "Save folder"
-                    : "ذخیره پوشه"
+                  isEnglish ? "Done" : "تأیید"
                 }
-                className="absolute right-[15px] top-[14px] z-[50] flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full text-white"
+                className="flex h-[45px] shrink-0 items-center justify-center gap-[8px] rounded-full px-[19px] text-[13px] font-semibold text-white shadow-lg transition-transform active:scale-95"
                 style={{
                   backgroundColor: accentColor,
                 }}
               >
-                <Check size={21} />
+                <Check
+                  size={18}
+                  strokeWidth={2.8}
+                />
+
+                {isEnglish ? "Done" : "تأیید"}
               </button>
-            ) : (
-              <div className="absolute right-[15px] top-[14px] z-[50] h-[40px] w-[40px] shrink-0" />
-            )}
-          </header>
-
-          {/* Editor and picker live inside the same independent panel */}
-          {view === "editor" && renderEditorView()}
-
-          {view === "picker" && renderPickerView()}
+            </div>
+          </div>
         </div>
       </div>
 
