@@ -1849,7 +1849,7 @@ export default function ChatFolders({
 
       {/* Editor title */}
       <div
-        className={`absolute left-1/2 top-[14px] flex h-[25px] w-[calc(100%-145px)] -translate-x-1/2 items-center justify-center ${HEADER_TRANSITION} ${
+        className={`absolute left-1/2 -mt-[41px] flex h-[25px] w-[calc(100%-145px)] -translate-x-1/2 items-center justify-center ${HEADER_TRANSITION} ${
           isEditorHeaderActive
             ? "pointer-events-auto scale-100 opacity-100"
             : "pointer-events-none scale-[0.85] opacity-0"
@@ -2052,7 +2052,7 @@ export default function ChatFolders({
       {/* Main page scroll content */}
       <div
         onScroll={handleMainScroll}
-        className={`absolute inset-0 z-[1] h-screen w-full overflow-x-hidden overflow-y-auto overscroll-contain pb-[30px] transition-colors duration-200 ${pageBackgroundColor}`}
+        className={`absolute inset-0 z-[1] h-screen w-full overflow-x-hidden overflow-y-auto scrollbar-none overscroll-contain pb-[30px] transition-colors duration-200 ${pageBackgroundColor}`}
       >
         {renderListView()}
       </div>
@@ -2134,7 +2134,7 @@ export default function ChatFolders({
           >
             <div
               onScroll={handlePanelScroll}
-              className={`absolute inset-0 h-screen w-full overflow-x-hidden overflow-y-auto overscroll-contain pb-[30px] ${pageBackgroundColor}`}
+              className={`absolute inset-0 h-screen w-full overflow-x-hidden overflow-y-auto scrollbar-none overscroll-contain pb-[30px] ${pageBackgroundColor}`}
             >
               {renderEditorView()}
             </div>
@@ -2171,7 +2171,7 @@ export default function ChatFolders({
           >
             <div
               onScroll={handlePickerScroll}
-              className={`absolute inset-0 h-screen w-full overflow-x-hidden overflow-y-auto overscroll-contain pb-[115px] ${pageBackgroundColor}`}
+              className={`absolute inset-0 h-screen w-full overflow-x-hidden overflow-y-auto scrollbar-none overscroll-contain pb-[115px] ${pageBackgroundColor}`}
             >
               {renderPickerContent()}
             </div>
