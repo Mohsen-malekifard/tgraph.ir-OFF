@@ -11,6 +11,7 @@ export default function Username({
   theme,
   isDark,
   language,
+  isActive,
 }) {
   const { userName } = useData();
   const { back } = useTheme();
@@ -115,6 +116,16 @@ export default function Username({
   useEffect(() => {
     setNewUserName(initialUserName);
   }, [initialUserName]);
+
+  useEffect(() => {
+  if (!isActive) return;
+
+  const timer = setTimeout(() => {
+    inputRef.current?.focus({ preventScroll: true });
+  }, 330);
+
+  return () => clearTimeout(timer);
+}, [isActive]);
 
   /*
   |--------------------------------------------------------------------------
@@ -329,7 +340,7 @@ export default function Username({
             maxLength={20}
             type="text"
             dir="ltr"
-            autoFocus
+            
             autoComplete="off"
             spellCheck={false}
             value={newUserName}

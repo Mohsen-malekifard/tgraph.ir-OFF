@@ -2,7 +2,7 @@
 "use client";
 
 import { X, Check, UserPlus, LogOut, EllipsisVertical, SearchIcon, Edit2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useData } from "@/context/DataContext";
 import { useTheme } from "@/context/ThemeContext";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -36,6 +36,14 @@ export default function Account({ activeB,
   const [isOpen2, setIsOpen2] = useState(false);
   const [des2, setDes2] = useState(null);
   const [hasOpenedUsername, setHasOpenedUsername] = useState(false);
+
+  useEffect(() => {
+  const timer = setTimeout(() => {
+    setHasOpenedUsername(true);
+  }, 350);
+
+  return () => clearTimeout(timer);
+}, []);
 
   const isEnglish = language === "english";
   const isBlueTheme = theme === "blue";
@@ -138,43 +146,47 @@ export default function Account({ activeB,
 
       {/* Username - Sliding Panel */}
 
-      <div
-        className={`
-          fixed
-          inset-0
-          z-[70]
-          h-screen
-          w-full
-          overflow-hidden
-          transform-gpu
-          will-change-transform
-          transition-[transform,opacity]
-          duration-300
-          ease-[cubic-bezier(0.22,1,0.36,1)]
-          [&>div]:!transform-none
-          [&>div]:!opacity-100
-          [&>div]:!transition-none
-          ${
-            des2 === "username"
-              ? "opacity-100 pointer-events-auto"
-              : "opacity-0 pointer-events-none"
-          }
-        `}
-        style={{
-          transform: des2 === "username"
-            ? "translateX(0)"
-            : "translateX(100%)",
-        }}
-      >
-        {hasOpenedUsername && (
-          <Username
-            setDes={closeUsername}
-            theme={theme}
-            isDark={isDark}
-            language={language}
-          />
-        )}
-      </div>
+      {/* Username - Sliding Panel */}
+
+<div
+  className={`
+    fixed
+    inset-0
+    z-[70]
+    h-screen
+    w-full
+    overflow-hidden
+    transform-gpu
+    will-change-transform
+    transition-[transform,opacity]
+    duration-300
+    ease-[cubic-bezier(0.22,1,0.36,1)]
+    [&>div]:!transform-none
+    [&>div]:!opacity-100
+    [&>div]:!transition-none
+    ${
+      des2 === "username"
+        ? "opacity-100 pointer-events-auto"
+        : "opacity-0 pointer-events-none"
+    }
+  `}
+  style={{
+    transform:
+      des2 === "username"
+        ? "translateX(0)"
+        : "translateX(100%)",
+  }}
+>
+  {hasOpenedUsername && (
+    <Username
+      setDes={closeUsername}
+      theme={theme}
+      isDark={isDark}
+      language={language}
+      isActive={des2 === "username"}
+    />
+  )}
+</div>
 
       <div
         onScroll={handleScroll}
