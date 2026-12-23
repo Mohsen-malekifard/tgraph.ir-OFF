@@ -1862,7 +1862,7 @@ export default function ChatFolders({
 
       {/* Picker title */}
       <div
-        className={`absolute left-1/2 top-[14px] flex h-[25px] w-[calc(100%-145px)] -translate-x-1/2 items-center justify-center ${HEADER_TRANSITION} ${
+        className={`absolute left-1/2 -mt-[41px] flex h-[25px] w-[calc(100%-145px)] -translate-x-1/2 items-center justify-center ${HEADER_TRANSITION} ${
           isPickerHeaderActive
             ? "pointer-events-auto scale-100 opacity-100"
             : "pointer-events-none scale-[0.85] opacity-0"

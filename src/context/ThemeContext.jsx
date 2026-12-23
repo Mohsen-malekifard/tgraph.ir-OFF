@@ -16,7 +16,7 @@ export function ThemeProvider({ children }) {
   // Background colors
   const back = isDark
     ? {
-        1: "bg-[#040404]",
+        1: "bg-[#000000]",
         2: "bg-[#181818]",
       }
     : {

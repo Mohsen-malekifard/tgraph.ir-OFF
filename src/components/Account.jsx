@@ -1,6 +1,6 @@
 "use client";
 
-import { X, Check, UserPlus, LogOut, EllipsisVertical, SearchIcon } from "lucide-react";
+import { X, Check, UserPlus, LogOut, EllipsisVertical, SearchIcon, Edit2 } from "lucide-react";
 import { useState } from "react";
 import { useData } from "@/context/DataContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -10,6 +10,8 @@ import {
   faAt,
   faCakeCandles,
 } from "@fortawesome/free-solid-svg-icons";
+import { CheckCheck } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 
 export default function Account({ activeB,
   setActiveB,
@@ -68,6 +70,16 @@ export default function Account({ activeB,
       ? "bg-[#252525]"
       : "bg-[#ffe0e0]";
 
+      const headerIconClass = isDark
+    ? "text-white/80"
+    : accentTextClass;
+
+  const textPrimaryClass = isDark
+    ? "text-white"
+    : isBlueTheme
+      ? "text-[#253651]"
+      : "text-[#4b2929]";
+
   // Header background when scrolling
   const headerBackgroundClass = isBlueTheme
     ? isDark
@@ -122,10 +134,11 @@ export default function Account({ activeB,
         max-w-full
         overflow-x-hidden
         overflow-y-auto
-        overscroll-contain
+        scrollbar-none
         pb-[200px]
         transition-colors
         duration-200
+        overscroll-contain
       `}
     >
       {/* Overlay */}
@@ -201,44 +214,54 @@ export default function Account({ activeB,
           }`}
         />
       
+        
+
         <div
-        onClick={()=>{setDes(null); setIsS(false)}}
-          className={`
-           w-[40px] h-[40px] rounded-full ${isDark ? "bg-[#151515]" : "bg-[#edebeb]"}
-            z-[50] top-[14px] left-[15px] absolute outline-1 outline-white/10 -outline-offset-1 flex items-center justify-center px-[12.5px]`}
-        />
+          onClick={()=>{setDes(null); setIsS(false)}}
+            className={`
+              w-[50px]
+              h-[50px]
+              rounded-full
+              ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
+              z-[50]
+              top-[14px]
+              left-[15px]
+              absolute
+              border-y
+              border-white/6
+              flex
+              items-center
+              justify-center
+              
+            `}
+          ><X size={22.5}/></div>
       
         <span className={`relative text-[17px] -mt-[41px] font-bold mx-auto `}>
           Account
         </span>
       
         <div
-          className={`${
-            isOpen2 == true ? ` min-w-[160px] h-auto px-[15px] py-[10px] rounded-2xl ${isDark ? "bg-[#151515]" : "bg-[#edebeb]"} ` : `w-[85px] h-[40px] rounded-3xl ${isDark ? "bg-[#151515]" : "bg-[#edebeb]"}`
-          } transition-all duration-100 ease-in-out z-[50] top-[14px] right-[15px] absolute outline-1 outline-white/10 -outline-offset-1 flex items-center justify-between px-[12.5px]`}
-        >
-          {!isOpen2 && <span
-            className={`transition-opacity duration-100 ${
-              isOpen2 ? "opacity-0" : "opacity-100"
-            } `}
-          >
-            <SearchIcon size={20} />
-          </span>}
-      
-          {!isOpen2 && <span
-            onClick={() => setIsOpen2(true)}
-            className={`transition-opacity duration-100 ${
-              isOpen2 ? "opacity-0" : "opacity-100"
-            } `}
-          >
-            <EllipsisVertical size={20} />
-          </span>}
-      
-          {isOpen2 && <div className={`flex gap-[10px] transition-opacity duration-100 w-full ${isOpen2 ? "opacity-100" : "opacity-0"} `} >
-               <LogOut size={22}/>
-               <span className="tracking-wide">Log Out</span>
-          </div>}
-        </div>
+          onClick={()=>{setDes(null); setIsS(false)}}
+            className={`
+              ${(newName !== name || newLastName !== lastName || newBio !== bio) && "scale-100 opacity-100"}
+              transition-all
+              duration-250 scale-0 opacity-0
+              w-[50px]
+              h-[50px]
+              rounded-full
+              ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
+              z-[50]
+              top-[14px]
+              right-[15px]
+              absolute
+              border-y
+              border-white/6
+              flex
+              items-center
+              justify-center
+              
+            `}
+          ><CheckIcon size={22.5}/></div>
       </div>
 
       <div

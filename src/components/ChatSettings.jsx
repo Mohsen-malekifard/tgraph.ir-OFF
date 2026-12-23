@@ -9,7 +9,8 @@ import {
   EllipsisVertical,
   SunMedium,
   Paintbrush,
-  SearchIcon
+  SearchIcon,
+  Edit2
 } from "lucide-react";
 
 import { useTheme as useAppTheme } from "@/context/ThemeContext";
@@ -18,6 +19,13 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faImage } from "@fortawesome/free-solid-svg-icons";
 
 import Gap from "./Gap";
+import { Share } from "lucide-react";
+import { Share2 } from "lucide-react";
+import { ScreenShare } from "lucide-react";
+import { LucideShare2 } from "lucide-react";
+import { LucideShare } from "lucide-react";
+import { Palette } from "lucide-react";
+import { TimerReset } from "lucide-react";
 
 export default function ChatSettings({
   activeB,
@@ -37,6 +45,7 @@ export default function ChatSettings({
   const [divide2, setDevide2] = useState(15);
   const [isOpen, setIsOpen] = useState(false);
   const [isOpen2, setIsOpen2] = useState(false);
+  const [isOpen7, setIsOpen7] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [selectedTheme, setSelectedTheme] = useState(10);
   const [isDayMode, setIsDayMode] = useState(false);
@@ -466,55 +475,175 @@ export default function ChatSettings({
         />
       
         <div
-        onClick={()=>{setDes(null); setIsS(false)}}
-          className={`
-           w-[40px] h-[40px] rounded-full ${isDark ? "bg-[#151515]" : "bg-[#edebeb]"}
-            z-[50] top-[14px] left-[15px] absolute outline-1 outline-white/10 -outline-offset-1 flex items-center justify-center px-[12.5px]`}
-        />
+          onClick={()=>{setDes(null); setIsS(false)}}
+            className={`
+              w-[50px]
+              h-[50px]
+              rounded-full
+              ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
+              z-[50]
+              top-[14px]
+              left-[15px]
+              absolute
+              border-y
+              border-white/6
+              flex
+              items-center
+              justify-center
+              
+            `}
+          ><X size={22.5}/></div>
       
         <span className={`relative text-[17px] -mt-[41px] font-bold mx-auto `}>
           Chat Settings
         </span>
-      
-        <div
-          className={`${
-            isOpen2 == true ? ` min-w-[160px] h-auto px-[15px] py-[10px] rounded-2xl ${isDark ? "bg-[#151515]" : "bg-[#edebeb]"} ` : `w-[85px] h-[40px] rounded-3xl ${isDark ? "bg-[#151515]" : "bg-[#edebeb]"}`
-          } transition-all duration-100 ease-in-out z-[50] top-[14px] right-[15px] absolute outline-1 outline-white/10 -outline-offset-1 flex items-center justify-between px-[12.5px]`}
-        >
-          {!isOpen2 && <span
-            className={`transition-opacity duration-100 ${
-              isOpen2 ? "opacity-0" : "opacity-100"
-            } `}
+      <div
+            className={`
+              ${
+                isOpen7
+                  ? `min-w-[220px] h-auto pl-[15px] pr-[20px] py-[10px] rounded-2xl ${
+                      isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
+                    }`
+                  : `w-[50px] h-[50px] rounded-3xl ${
+                      isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
+                    }`
+              }
+              transition-all
+              duration-350
+              ease-out
+              z-90
+              top-[14px]
+              right-[15px]
+              absolute
+              border-y border-white/6
+              flex
+              items-center
+              justify-between
+              px-[13.5px]
+              
+            `}
           >
-            <SearchIcon size={20} />
-          </span>}
-      
-          {!isOpen2 && <span
-            onClick={() => setIsOpen2(true)}
-            className={`transition-opacity duration-100 ${
-              isOpen2 ? "opacity-0" : "opacity-100"
-            } `}
-          >
-            <EllipsisVertical size={20} />
-          </span>}
-      
-          {isOpen2 && <div className={`flex gap-[10px] transition-opacity duration-100 w-full ${isOpen2 ? "opacity-100" : "opacity-0"} `} >
-               <LogOut size={22}/>
-               <span className="tracking-wide">Log Out</span>
-          </div>}
-        </div>
+           
+
+            {!isOpen7 && (
+              <span
+                onClick={() => setIsOpen7(true)}
+                className={`
+                  transition-opacity
+                  duration-100
+                  cursor-pointer
+                  ${isOpen7 ? "opacity-0" : "opacity-100"}
+                
+                `}
+              >
+                <EllipsisVertical size={22} />
+              </span>
+            )}
+            {isOpen7 && (
+<div className="flex flex-col gap-[19.5px] font-normal text-[17px] ml-[7px] my-[3px]">
+            
+              <div
+                className={`
+                  flex items-center 
+                  gap-[19px]
+                  transition-opacity
+                  duration-100
+                  w-full
+                  ${isOpen7 ? "opacity-100" : "opacity-0"}
+              
+                `}
+              >
+                <LucideShare size={22.5} />
+
+                <span className="tracking-wide">
+                  Share theme
+                </span>
+              </div>
+            
+
+            
+              <div
+                className={`
+                  flex items-center
+                  gap-[19px]
+                  transition-opacity
+                  duration-100
+                  w-full
+                  ${isOpen7 ? "opacity-100" : "opacity-0"}
+                
+                `}
+              >
+                <Edit2 size={22.5} />
+
+                <span className="tracking-wide">
+                  Edit colors
+                </span>
+              </div>
+            
+
+          
+              <div
+                className={`
+                  flex items-center
+                  gap-[19px]
+                  transition-opacity
+                  duration-100
+                  w-full
+                  ${isOpen7 ? "opacity-100" : "opacity-0"}
+              
+                `}
+              >
+                <Palette size={22.5} />
+
+                <span className="tracking-wide">
+                  Create New Theme
+                </span>
+              </div>
+            
+
+          
+              <div
+                className={`
+                  flex items-center
+                  gap-[19px]
+                  transition-opacity
+                  duration-100
+                  w-full
+                  ${isOpen7 ? "opacity-100" : "opacity-0"}
+              
+                `}
+              >
+                <TimerReset size={22.5} />
+
+                <span className="tracking-wide">
+                  Reset to default
+                </span>
+              </div>
+            
+
+           
+            </div>)}
+          </div>
       </div>
 
       <div
             onClick={isOpen2 ? () => setIsOpen2(null) : undefined}
-            className={`fixed inset-0 z-[40] ${
+            className={`fixed inset-0 z-0 ${
               isOpen2 ? "panels-a-backdrop-enter" : "panels-a-backdrop-exit"
             }`}
           />
 
+           {isOpen7 && (
+                  <div
+                    onClick={() => setIsOpen7(false)}
+                    className="bg-black/10  z-40 w-full h-screen absolute"
+                  />
+                )}
+
       {/* Settings Content */}
 
       <div className="relative mt-[80px] w-full px-[15px] pb-[15px]">
+        
         <div className="w-full overflow-hidden rounded-[15px]">
           {/* Message Text Size */}
 

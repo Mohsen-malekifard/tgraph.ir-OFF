@@ -140,13 +140,13 @@ export default function PanelsA() {
             key={`panels-a-${activeA ?? "closing"}`}
             className={`${
               theme == "red" && isDark == true
-                ? "bg-[#181818]"
+                ? "bg-[#000000]"
                 : theme == "blue" && isDark == true
-                  ? "bg-[#1d202e]"
+                  ? "bg-[#000000]"
                   : theme == "blue" && isDark == false
-                    ? "bg-[#eaf3ff]"
+                    ? "bg-[#ffffff]"
                     : theme == "red" && isDark == false
-                      ? "bg-[#fff1f1]"
+                      ? "bg-[#ffffff]"
                       : ""
             } fixed top-0 bottom-0 left-0 w-full z-[90]
               md:top-[30px] md:bottom-[30px] md:left-1/2 md:-translate-x-1/2 md:w-[40%]
@@ -161,6 +161,16 @@ export default function PanelsA() {
                 setActiveB={setActiveA}
               />
             )}
+
+            {activeA === "test" && (
+              <NewGroup
+              setActiveA={setActiveA}
+              language={language}
+              theme={theme}
+              isDark={isDark}
+              />
+            )
+            }
 
             {activeA === "username-t-a" && (
               <Username_T_A
@@ -182,10 +192,13 @@ export default function PanelsA() {
 
           
 
-            {activeA === "account-s-a" && (
+            {activeA === "account" && (
               <Account_S_A
+                setDes={setDes}
                 theme={theme}
+                setTheme={setTheme}
                 isDark={isDark}
+                setIsDark={setIsDark}
                 language={language}
                 setActiveB={setActiveA}
               />

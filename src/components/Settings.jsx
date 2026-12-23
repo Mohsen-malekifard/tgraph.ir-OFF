@@ -23,6 +23,7 @@ import {
   LogOut,
   SearchIcon,
   X,
+  EditIcon,
 } from "lucide-react";
 import ChatSettings from "./ChatSettings";
 import PrivacySecurity from "./PrivacySecurity";
@@ -31,6 +32,9 @@ import Account from "./Account";
 import { useTheme } from "@/context/ThemeContext";
 import { useData } from "@/context/DataContext";
 import ChatFolders from "./ChatFolders";
+import { Edit } from "lucide-react";
+import { Edit3 } from "lucide-react";
+import { Edit2 } from "lucide-react";
 
 export default function Settings({
   setActiveB,
@@ -106,14 +110,12 @@ export default function Settings({
   const headerInitialClass = "bg-transparent";
 
   const headerIconClass = isDark
-    ? "text-white/80"
-    : accentTextClass;
+    ? "text-white"
+    : "text-black";
 
   const textPrimaryClass = isDark
     ? "text-white"
-    : isBlueTheme
-      ? "text-[#253651]"
-      : "text-[#4b2929]";
+    : "text-black"
 
   const textSecondaryClass = isDark
     ? "text-gray-400"
@@ -344,24 +346,24 @@ export default function Settings({
           {/* Back Button */}
 
           <div
+          onClick={()=>setActiveB(null)}
             className={`
-              w-[40px]
-              h-[40px]
+              w-[50px]
+              h-[50px]
               rounded-full
-              ${isDark ? "bg-[#151515]" : "bg-[#edebeb]"}
+              ${isDark ? "bg-[#181818]" : "bg-[#edebeb]"}
               z-[50]
               top-[14px]
               left-[15px]
               absolute
-              outline-1
-              outline-white/10
-              -outline-offset-1
+              border-y
+              border-white/6
               flex
               items-center
               justify-center
-              px-[12.5px]
+              
             `}
-          />
+          ><X size={22.5}/></div>
 
           {/* Header Title */}
 
@@ -387,32 +389,31 @@ export default function Settings({
             className={`
               ${
                 isOpen2
-                  ? `min-w-[160px] h-auto px-[15px] py-[10px] rounded-2xl ${
-                      isDark ? "bg-[#151515]" : "bg-[#edebeb]"
+                  ? `min-w-[180px] h-[57.5px] px-[15px] py-[10px] rounded-2xl ${
+                      isDark ? "bg-[#181818]" : "bg-[#edebeb]"
                     }`
-                  : `w-[85px] h-[40px] rounded-3xl ${
-                      isDark ? "bg-[#151515]" : "bg-[#edebeb]"
+                  : `w-[95px] h-[50px] rounded-3xl ${
+                      isDark ? "bg-[#181818]" : "bg-[#edebeb]"
                     }`
               }
-              transition-all
-              duration-100
+              transition-normal
+              duration-200
               ease-in-out
               z-[50]
               top-[14px]
               right-[15px]
               absolute
-              outline-1
-              outline-white/10
-              -outline-offset-1
+              border-y border-white/6
               flex
               items-center
               justify-between
-              px-[12.5px]
+              px-[13.5px]
               ${textPrimaryClass}
             `}
           >
             {!isOpen2 && (
               <span
+                onClick={()=>setDes("account")}
                 className={`
                   transition-opacity
                   duration-100
@@ -420,7 +421,7 @@ export default function Settings({
                   ${headerIconClass}
                 `}
               >
-                <SearchIcon size={20} />
+                <Edit2 size={20} />
               </span>
             )}
 
@@ -435,7 +436,7 @@ export default function Settings({
                   ${headerIconClass}
                 `}
               >
-                <EllipsisVertical size={20} />
+                <EllipsisVertical size={22} />
               </span>
             )}
 
@@ -448,7 +449,7 @@ export default function Settings({
                   duration-100
                   w-full
                   ${isOpen2 ? "opacity-100" : "opacity-0"}
-                  ${textPrimaryClass}
+                  text-red-400
                 `}
               >
                 <LogOut size={22} />

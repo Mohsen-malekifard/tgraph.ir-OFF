@@ -88,6 +88,7 @@ import {
   faUserGroup,
   faBullhorn,
 } from "@fortawesome/free-solid-svg-icons";
+import { Edit2 } from "lucide-react";
 
 const data1 = [
   {
@@ -545,7 +546,16 @@ export default function Home() {
   const [contacts, setContacts] = useState(OFFLINE_CONTACTS);
   const [contactsLoading, setContactsLoading] = useState(false);
   const [contactsError, setContactsError] = useState("");
+const accentTextClass = "text-[#A66AE8]";
+const isBlueTheme = theme === "blue";
 
+const accentColor = "#A66AE8";
+
+
+
+const mutedTabTextClass = isDark
+  ? "text-[#c6c5c5]"
+  : "text-[#88838D]";
   const [isOpen, setIsOpen] = useState(false);
   const [isOpen1, setIsOpen1] = useState(false);
   const [isOpen2, setIsOpen2] = useState(false);
@@ -553,6 +563,7 @@ export default function Home() {
   const [isOpen4, setIsOpen4] = useState(false);
   const [isOpen5, setIsOpen5] = useState(false);
   const [isOpen6, setIsOpen6] = useState(false);
+  const [isOpen7, setIsOpen7] = useState(false);
 
   const [activeCategory, setActiveCategory] = useState(0);
   const [activeCategory2, setActiveCategory2] = useState(0);
@@ -616,6 +627,15 @@ useEffect(() => {
   );
 }, []);
   
+const headerIconClass = isDark
+    ? "text-white/80"
+    : accentTextClass;
+
+  const textPrimaryClass = isDark
+    ? "text-white"
+    : isBlueTheme
+      ? "text-[#253651]"
+      : "text-[#4b2929]";
 
   const displayName = [
     name,
@@ -743,15 +763,7 @@ useEffect(() => {
     },
   ];
 
-  const isBlueTheme = theme === "blue";
-
-const accentColor = "#A66AE8";
-
-const accentTextClass = "text-[#A66AE8]";
-
-const mutedTabTextClass = isDark
-  ? "text-[#c6c5c5]"
-  : "text-[#88838D]";
+  
 
 const pageBackgroundClass = back[1];
 
@@ -1401,6 +1413,13 @@ const filteredChats = useMemo(() => {
     className="contents"
   >
 
+    {isOpen7 && (
+                  <div
+                    onClick={() => setIsOpen7(false)}
+                    className={`bg-black/10 z-40 w-full h-screen absolute`}
+                  />
+    )}
+
      <div
   className={`
     fixed
@@ -1427,6 +1446,8 @@ const filteredChats = useMemo(() => {
       : "translateX(100%)",
   }}
 >
+
+ 
   {des == "chat-settings" && (<ChatSettings
 
     theme={theme}
@@ -1474,6 +1495,9 @@ const filteredChats = useMemo(() => {
           <div
             className={`order-1 h-screen min-w-0 max-w-full w-1/3 shrink-0 ${chatListBackgroundClass} backdrop-blur-md flex flex-col max-md:w-full transition-colors duration-200`}
           >
+
+
+            
             
               <div className={`absolute pointer-events-none bottom-[0px] inset-x-0 h-[130px] z-30 bg-linear-to-t ${isDark ? "from-[#101010] via-[#101010]/70" : "from-[#ffffff] via-[#ffffff]/70 "} to-transparent `}/>
           
@@ -2180,42 +2204,104 @@ const filteredChats = useMemo(() => {
   />
 
   <div
-    className={`
-     w-[40px] h-[40px] rounded-full ${isDark ? "bg-[#151515]" : "bg-[#edebeb]"}
-      z-[50] top-[14px] left-[15px] absolute outline-1 outline-white/10 -outline-offset-1 flex items-center justify-center px-[12.5px]`}
-  />
+          onClick={()=>setActiveB(null)}
+            className={`
+              hidden w-[50px]
+              h-[50px]
+              rounded-full
+              ${isDark ? "bg-[#181818]" : "bg-[#edebeb]"}
+              z-[50]
+              top-[14px]
+              left-[15px]
+              absolute
+              border-y
+              border-white/6
+              flex
+              items-center
+              justify-center
+              text-white
+            `}
+          ><X size={22.5}/></div>
 
   <span className={`relative text-[17px] -mt-[41px] font-bold mx-auto text-white ${isScrolled3 ? "opacity-100" : "opacity-0"}`}>
     Settings
   </span>
 
   <div
-    className={`${
-      isOpen6 == true ? ` min-w-[160px] h-auto px-[15px] py-[10px] rounded-2xl ${isDark ? "bg-[#151515]" : "bg-[#edebeb]"} ` : `w-[85px] h-[40px] rounded-3xl ${isDark ? "bg-[#151515]" : "bg-[#edebeb]"}`
-    } transition-all duration-100 ease-in-out z-[50] top-[14px] right-[15px] absolute outline-1 outline-white/10 -outline-offset-1 flex items-center justify-between px-[12.5px]`}
-  >
-    {!isOpen6 && <span
-      className={`transition-opacity duration-100 ${
-        isOpen6 ? "opacity-0" : "opacity-100"
-      } text-white `}
-    >
-      <SearchIcon size={20} />
-    </span>}
+            className={`
+              ${
+                isOpen7
+                  ? `min-w-[200px] h-[57.5px] px-[15px] py-[10px] rounded-3xl ${
+                      isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
+                    }`
+                  : `w-[95px] h-[50px] rounded-3xl ${
+                      isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
+                    }`
+              }
+              transition-all
+              duration-350
+              ease-out
+              z-[50]
+              top-[14px]
+              right-[15px]
+              absolute
+              border-y border-white/6
+              flex
+              items-center
+              justify-between
+              px-[13.5px]
+              
+            `}
+          >
+            {!isOpen7 && (
+              <span
+                onClick={()=>setDes("account")}
+                className={`
+                  transition-opacity
+                  duration-100
+                  ${isOpen7 ? "opacity-0" : "opacity-100"}
+                
+                `}
+              >
+                <Edit2 size={20} />
+              </span>
+            )}
 
-    {!isOpen6 && <span
-      onClick={() => setIsOpen6(true)}
-      className={`transition-opacity duration-100 ${
-        isOpen6 ? "opacity-0" : "opacity-100"
-      } text-white`}
-    >
-      <EllipsisVertical size={20} />
-    </span>}
+            {!isOpen7 && (
+              <span
+                onClick={() => setIsOpen7(true)}
+                className={`
+                  transition-opacity
+                  duration-100
+                  cursor-pointer
+                  ${isOpen7 ? "opacity-0" : "opacity-100"}
+                
+                `}
+              >
+                <EllipsisVertical size={22} />
+              </span>
+            )}
 
-    {isOpen6 && <div className={`flex gap-[10px] transition-opacity duration-100 w-full ${isOpen6 ? "opacity-100" : "opacity-0"} text-white`} >
-         <LogOut size={22}/>
-         <span className="tracking-wide">Log Out</span>
-    </div>}
-  </div>
+            {isOpen7 && (
+              <div
+                className={`
+                  flex items-center font-normal text-[17px]
+                  gap-[16px]
+                  transition-opacity
+                  duration-100
+                  w-full ml-[6px]
+                  ${isOpen7 ? "opacity-100" : "opacity-0"}
+                  text-red-400
+                `}
+              >
+                <LogOut size={22} />
+
+                <span className="tracking-wide">
+                  Log Out
+                </span>
+              </div>
+            )}
+          </div>
 </div>
 
 <div
@@ -2642,6 +2728,8 @@ const filteredChats = useMemo(() => {
                     className="bg-black/60 z-40 w-full h-screen absolute"
                   />
                 )}
+
+                
 
                 <div className="relative w-full overflow-hidden z-30 transition-[height] duration-300 ease-out h-[58px]">
                   <div
