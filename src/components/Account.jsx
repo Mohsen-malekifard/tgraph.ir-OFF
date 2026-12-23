@@ -35,9 +35,19 @@ export default function Account({ activeB,
   const [isOpen, setIsOpen] = useState(false);
   const [isOpen2, setIsOpen2] = useState(false);
   const [des2, setDes2] = useState(null);
+  const [hasOpenedUsername, setHasOpenedUsername] = useState(false);
 
   const isEnglish = language === "english";
   const isBlueTheme = theme === "blue";
+
+  const openUsername = () => {
+    setHasOpenedUsername(true);
+    setDes2("username");
+  };
+
+  const closeUsername = () => {
+    setDes2(null);
+  };
 
   // Accent colors
   const accentTextClass = isBlueTheme
@@ -128,7 +138,7 @@ export default function Account({ activeB,
 
       {/* Username - Sliding Panel */}
 
-     <div
+      <div
         className={`
           fixed
           inset-0
@@ -141,23 +151,24 @@ export default function Account({ activeB,
           transition-[transform,opacity]
           duration-300
           ease-[cubic-bezier(0.22,1,0.36,1)]
+          [&>div]:!transform-none
+          [&>div]:!opacity-100
+          [&>div]:!transition-none
           ${
-            des2
+            des2 === "username"
               ? "opacity-100 pointer-events-auto"
               : "opacity-0 pointer-events-none"
           }
         `}
         style={{
-          transform: des2
+          transform: des2 === "username"
             ? "translateX(0)"
             : "translateX(100%)",
         }}
       >
-        {des2 === "username" && (
+        {hasOpenedUsername && (
           <Username
-            setDes={(value) =>
-              setDes2(value === "account" ? null : value)
-            }
+            setDes={closeUsername}
             theme={theme}
             isDark={isDark}
             language={language}
@@ -584,7 +595,7 @@ export default function Account({ activeB,
 
             <button
               type="button"
-              onClick={() => setDes2("username")}
+              onClick={openUsername}
               className={`
                 flex
                 ${isEnglish ? "flex-row" : "flex-row-reverse"}
