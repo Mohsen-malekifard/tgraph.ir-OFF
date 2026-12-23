@@ -32,6 +32,7 @@ import Account from "./Account";
 import { useTheme } from "@/context/ThemeContext";
 import { useData } from "@/context/DataContext";
 import ChatFolders from "./ChatFolders";
+
 import { Edit } from "lucide-react";
 import { Edit3 } from "lucide-react";
 import { Edit2 } from "lucide-react";
@@ -189,6 +190,7 @@ export default function Settings({
 
         {des == "account" && (
           <Account
+          des={des}
             setDes={setDes}
             theme={theme}
             setIsOpen2={setIsOpen2}
@@ -199,6 +201,8 @@ export default function Settings({
             setActiveB={setActiveB}
           />
         )}
+
+       
 
         {des == "privacy-security" && (
           <PrivacySecurity
