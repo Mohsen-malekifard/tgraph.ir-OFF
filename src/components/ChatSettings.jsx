@@ -498,132 +498,122 @@ export default function ChatSettings({
           Chat Settings
         </span>
       <div
-            className={`
-              ${
-                isOpen7
-                  ? `min-w-[220px] h-auto pl-[15px] pr-[20px] py-[10px] rounded-2xl ${
-                      isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
-                    }`
-                  : `w-[50px] h-[50px] rounded-3xl ${
-                      isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
-                    }`
-              }
-              transition-all
-              duration-350
-              ease-out
-              z-90
-              top-[14px]
-              right-[15px]
-              absolute
-              border-y border-white/6
-              flex
-              items-center
-              justify-between
-              px-[13.5px]
-              
-            `}
-          >
-           
+  className={`
+    ${
+      isOpen7
+        ? `pl-[15px] pr-[20px] py-[10px] rounded-2xl ${
+            isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
+          }`
+        : `rounded-3xl ${
+            isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
+          }`
+    }
+    transition-[width,height]
+    duration-500
+    ease-[cubic-bezier(0.16,1,0.3,1)]
+    z-90
+    top-[14px]
+    right-[15px]
+    absolute
+    border-y border-white/6
+    flex
+    items-center
+    justify-between
+    px-[13.5px]
+  `}
+  style={{
+    width: isOpen7 ? "240px" : "50px",
+    height: isOpen7 ? "220px" : "50px",
+  }}
+>
+  {!isOpen7 && (
+    <span
+      onClick={() => setIsOpen7(true)}
+      className={`
+        transition-opacity
+        duration-100
+        cursor-pointer
+        ${isOpen7 ? "opacity-0" : "opacity-100"}
+      `}
+    >
+      <EllipsisVertical size={22} />
+    </span>
+  )}
 
-            {!isOpen7 && (
-              <span
-                onClick={() => setIsOpen7(true)}
-                className={`
-                  transition-opacity
-                  duration-100
-                  cursor-pointer
-                  ${isOpen7 ? "opacity-0" : "opacity-100"}
-                
-                `}
-              >
-                <EllipsisVertical size={22} />
-              </span>
-            )}
-            {isOpen7 && (
-<div className="flex flex-col gap-[19.5px] font-normal text-[17px] ml-[7px] my-[3px]">
-            
-              <div
-                className={`
-                  flex items-center 
-                  gap-[19px]
-                  transition-opacity
-                  duration-100
-                  w-full
-                  ${isOpen7 ? "opacity-100" : "opacity-0"}
-              
-                `}
-              >
-                <LucideShare size={22.5} />
+  {isOpen7 && (
+    <div className="text-nowrap flex flex-col gap-[25.5px] font-normal text-[17px] ml-[7px] my-[3px]">
 
-                <span className="tracking-wide">
-                  Share theme
-                </span>
-              </div>
-            
+      <div
+        className={`
+          flex items-center
+          gap-[19px]
+          transition-opacity
+          duration-100
+          w-full
+          ${isOpen7 ? "opacity-100" : "opacity-0"}
+        `}
+      >
+        <LucideShare size={22.5} />
 
-            
-              <div
-                className={`
-                  flex items-center
-                  gap-[19px]
-                  transition-opacity
-                  duration-100
-                  w-full
-                  ${isOpen7 ? "opacity-100" : "opacity-0"}
-                
-                `}
-              >
-                <Edit2 size={22.5} />
+        <span className="tracking-wide">
+          Share theme
+        </span>
+      </div>
 
-                <span className="tracking-wide">
-                  Edit colors
-                </span>
-              </div>
-            
+      <div
+        className={`
+          flex items-center
+          gap-[19px]
+          transition-opacity
+          duration-100
+          w-full
+          ${isOpen7 ? "opacity-100" : "opacity-0"}
+        `}
+      >
+        <Edit2 size={22.5} />
 
-          
-              <div
-                className={`
-                  flex items-center
-                  gap-[19px]
-                  transition-opacity
-                  duration-100
-                  w-full
-                  ${isOpen7 ? "opacity-100" : "opacity-0"}
-              
-                `}
-              >
-                <Palette size={22.5} />
+        <span className="tracking-wide">
+          Edit colors
+        </span>
+      </div>
 
-                <span className="tracking-wide">
-                  Create New Theme
-                </span>
-              </div>
-            
+      <div
+        className={`
+          flex items-center 
+          gap-[19px]
+          transition-opacity
+          duration-100
+          w-full
+          ${isOpen7 ? "opacity-100" : "opacity-0"}
+        `}
+      >
+        <Palette size={22.5} />
 
-          
-              <div
-                className={`
-                  flex items-center
-                  gap-[19px]
-                  transition-opacity
-                  duration-100
-                  w-full
-                  ${isOpen7 ? "opacity-100" : "opacity-0"}
-              
-                `}
-              >
-                <TimerReset size={22.5} />
+        <span className="tracking-wide">
+          Create New Theme
+        </span>
+      </div>
 
-                <span className="tracking-wide">
-                  Reset to default
-                </span>
-              </div>
-            
+      <div
+        className={`
+          flex items-center
+          gap-[19px]
+          transition-opacity
+          duration-100
+          w-full
+          ${isOpen7 ? "opacity-100" : "opacity-0"}
+        `}
+      >
+        <TimerReset size={22.5} />
 
-           
-            </div>)}
-          </div>
+        <span className="tracking-wide">
+          Reset to default
+        </span>
+      </div>
+
+    </div>
+  )}
+</div>
       </div>
 
       <div
