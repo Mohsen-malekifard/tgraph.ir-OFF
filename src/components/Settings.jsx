@@ -364,7 +364,7 @@ export default function Settings({
               border-white/6
               flex
               items-center
-              justify-center
+              justify-center shadow-lg
               
             `}
           ><X size={22.5}/></div>
@@ -400,7 +400,7 @@ export default function Settings({
                       isDark ? "bg-[#181818]" : "bg-[#edebeb]"
                     }`
               }
-              transition-normal
+              transition-normal shadow-lg
               duration-200
               ease-in-out
               z-[50]
@@ -612,7 +612,7 @@ export default function Settings({
               mx-[15px]
               box-border
               transition-colors
-              duration-200
+              duration-200 border-y border-white/6 shadow-lg
             `}
           >
 
@@ -980,7 +980,7 @@ export default function Settings({
               }
               mt-[15px]
               mx-[15px]
-              box-border
+              box-border border-y border-white/6 shadow-lg
             `}
           >
 

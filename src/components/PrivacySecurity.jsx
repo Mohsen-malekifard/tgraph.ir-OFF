@@ -12,8 +12,10 @@ import {
   Phone,
   Users,
   Link2,
+  X
 } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
+import { CheckIcon } from "lucide-react";
 
 const STORAGE_KEY = "telegraph_privacy_settings_v1";
 
@@ -266,68 +268,55 @@ export default function PrivacySecurity({
           } to-transparent ${isScrolled ? "opacity-100" : "opacity-0"}`}
         />
 
-        <div
-          onClick={handleBack}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              handleBack();
-            }
-          }}
-          aria-label={isEnglish ? "Back to Settings" : "بازگشت به تنظیمات"}
-          className={`
-            w-[40px] h-[40px] rounded-full ${isDark ? "bg-[#151515]" : "bg-[#edebeb]"}
-            z-[50] top-[14px] left-[15px] absolute outline-1 outline-white/10 -outline-offset-1 flex items-center justify-center px-[12.5px] cursor-pointer
-          `}
-        />
+        
+          <div
+            onClick={() => {setDes(null); setIsS(false)}}
+            className={`
+              w-[50px]
+              h-[50px]
+              rounded-full
+              ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
+              z-[50]
+              top-[14px]
+              left-[15px]
+              absolute
+              border-y
+              border-white/6
+              flex
+              items-center
+              justify-center shadow-lg
+            `}
+          >
+            <X size={22.5}/>
+          </div>
 
         <span className="relative mx-auto -mt-[41px] text-[17px] font-bold">
           {isEnglish ? "Privacy & Security" : "حریم خصوصی و امنیت"}
         </span>
 
         <div
-          className={`${
-            isOpen2
-              ? `min-w-[160px] h-auto px-[15px] py-[10px] rounded-2xl ${
-                  isDark ? "bg-[#151515]" : "bg-[#edebeb]"
-                }`
-              : `w-[85px] h-[40px] rounded-3xl ${
-                  isDark ? "bg-[#151515]" : "bg-[#edebeb]"
-                }`
-          } transition-all duration-100 ease-in-out z-[50] top-[14px] right-[15px] absolute outline-1 outline-white/10 -outline-offset-1 flex items-center justify-between px-[12.5px]`}
-        >
-          {!isOpen2 && (
-            <span className="transition-opacity duration-100">
-              <SearchIcon size={20} />
-            </span>
-          )}
-
-          {!isOpen2 && (
-            <button
-              type="button"
-              onClick={() => setIsOpen2(true)}
-              aria-label={isEnglish ? "More options" : "گزینه‌های بیشتر"}
-              className="transition-opacity duration-100"
-            >
-              <EllipsisVertical size={20} />
-            </button>
-          )}
-
-          {isOpen2 && (
-            <button
-              type="button"
-              onClick={handleLogoutMenu}
-              className="flex w-full items-center gap-[10px] text-left transition-opacity duration-100"
-            >
-              <LogOut size={22} />
-              <span className="tracking-wide">
-                {isEnglish ? "Log Out" : "خروج از حساب"}
-              </span>
-            </button>
-          )}
-        </div>
+            onClick={() => {setDes(null); setIsS(false)}}
+            className={`
+              ${(2*2==4) && "scale-100 opacity-100"}
+              transition-all
+              duration-250 scale-0 opacity-0
+              w-[50px]
+              h-[50px]
+              rounded-full
+              ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
+              z-[50]
+              top-[14px]
+              right-[15px]
+              absolute
+              border-y
+              border-white/6
+              flex
+              items-center
+              justify-center shadow-lg
+            `}
+          >
+            <CheckIcon size={22.5}/>
+          </div>
       </div>
 
       <div
@@ -340,7 +329,7 @@ export default function PrivacySecurity({
       {/* Settings Content */}
       <div className="mt-[80px] px-[15px] pb-[20px]">
         <div
-          className={`${panelBackgroundColor} max-w-full rounded-2xl px-[20px] py-[15px] transition-colors duration-200`}
+          className={`${panelBackgroundColor} max-w-full rounded-2xl px-[20px] py-[15px] transition-colors duration-200 border-y border-white/6 shadow-lg`}
           dir={isEnglish ? "ltr" : "rtl"}
         >
           <div className={`mb-[5px] flex items-center gap-[10px] text-[16px] font-semibold ${accentTextClass}`}>
@@ -403,7 +392,7 @@ export default function PrivacySecurity({
         </div>
 
         <div
-          className={`${panelBackgroundColor} mt-[15px] max-w-full rounded-2xl px-[20px] py-[15px] transition-colors duration-200`}
+          className={`${panelBackgroundColor} mt-[15px] max-w-full rounded-2xl px-[20px] py-[15px] transition-colors duration-200 border-y border-white/6 shadow-lg`}
           dir={isEnglish ? "ltr" : "rtl"}
         >
           <div className={`mb-[13px] text-[15.5px] font-semibold ${accentTextClass}`}>

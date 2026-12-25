@@ -431,6 +431,8 @@ export default function ChatSettings({
         </div>
       </div>
 
+      
+
       {/* Header */}
 
       <div className={`fixed ${isB ? "w-3/3 min-md:w-2/3" : "w-3/3"} h-[110px] z-[40] flex items-center justify-between px-[15px] ${headerTextClass}`}>
@@ -481,7 +483,7 @@ export default function ChatSettings({
               h-[50px]
               rounded-full
               ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
-              z-[50]
+              z-[30]
               top-[14px]
               left-[15px]
               absolute
@@ -490,48 +492,52 @@ export default function ChatSettings({
               flex
               items-center
               justify-center
-              
+              shadow-lg
             `}
           ><X size={22.5}/></div>
       
         <span className={`relative text-[17px] -mt-[41px] font-bold mx-auto `}>
           Chat Settings
         </span>
+{isOpen7 && (
+                      <div
+                        onClick={() => setIsOpen7(false)}
+                        className={`${isDark ? "bg-black/17" : "bg-black/7"} fixed inset-0 z-[40]`}
+                      />
+                    )}
+         
       <div
   className={`
     ${
       isOpen7
-        ? `pl-[15px] pr-[20px] py-[10px] rounded-2xl ${
+        ? `pl-[12.5px] pr-[20px] py-[15px] rounded-2xl ${
             isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
           }`
         : `rounded-3xl ${
             isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
           }`
     }
-    transition-[width,height]
-    duration-500
+    transition-all
+    duration-300 overflow-hidden
     ease-[cubic-bezier(0.16,1,0.3,1)]
-    z-90
+    z-[100]
     top-[14px]
     right-[15px]
-    absolute
+    fixed
     border-y border-white/6
     flex
     items-center
-    justify-between
-    px-[13.5px]
+    justify-between shadow-lg
+    px-[13.5px] ${isOpen7 ? "w-[260px] h-auto" : "w-[50px] h-[50px]"}
   `}
-  style={{
-    width: isOpen7 ? "240px" : "50px",
-    height: isOpen7 ? "220px" : "50px",
-  }}
+  
 >
   {!isOpen7 && (
     <span
       onClick={() => setIsOpen7(true)}
       className={`
-        transition-opacity
-        duration-100
+        transition-all
+        duration-300
         cursor-pointer
         ${isOpen7 ? "opacity-0" : "opacity-100"}
       `}
@@ -540,17 +546,16 @@ export default function ChatSettings({
     </span>
   )}
 
-  {isOpen7 && (
-    <div className="text-nowrap flex flex-col gap-[25.5px] font-normal text-[17px] ml-[7px] my-[3px]">
+  
+    <div className={`overflow-hidden text-nowrap flex flex-col gap-[27px] font-normal text-[17px] ml-[7px] transition-all duration-750 ${isOpen7 ? "opacity-100" : "opacity-0"}`}>
 
       <div
         className={`
           flex items-center
           gap-[19px]
-          transition-opacity
-          duration-100
+        
           w-full
-          ${isOpen7 ? "opacity-100" : "opacity-0"}
+      
         `}
       >
         <LucideShare size={22.5} />
@@ -564,10 +569,9 @@ export default function ChatSettings({
         className={`
           flex items-center
           gap-[19px]
-          transition-opacity
-          duration-100
+    
           w-full
-          ${isOpen7 ? "opacity-100" : "opacity-0"}
+        
         `}
       >
         <Edit2 size={22.5} />
@@ -581,13 +585,12 @@ export default function ChatSettings({
         className={`
           flex items-center 
           gap-[19px]
-          transition-opacity
-          duration-100
-          w-full
-          ${isOpen7 ? "opacity-100" : "opacity-0"}
+        
+          w-full shrink-0
+      
         `}
       >
-        <Palette size={22.5} />
+        <div className="shrink-0"><Palette size={22.5} /></div>
 
         <span className="tracking-wide">
           Create New Theme
@@ -598,10 +601,9 @@ export default function ChatSettings({
         className={`
           flex items-center
           gap-[19px]
-          transition-opacity
-          duration-100
+      
           w-full
-          ${isOpen7 ? "opacity-100" : "opacity-0"}
+    
         `}
       >
         <TimerReset size={22.5} />
@@ -612,8 +614,10 @@ export default function ChatSettings({
       </div>
 
     </div>
-  )}
+  
 </div>
+
+
       </div>
 
       <div
@@ -623,23 +627,18 @@ export default function ChatSettings({
             }`}
           />
 
-           {isOpen7 && (
-                  <div
-                    onClick={() => setIsOpen7(false)}
-                    className="bg-black/10  z-40 w-full h-screen absolute"
-                  />
-                )}
+           
 
       {/* Settings Content */}
 
       <div className="relative mt-[80px] w-full px-[15px] pb-[15px]">
         
-        <div className="w-full overflow-hidden rounded-[15px]">
+        <div className="w-full overflow-hidden rounded-[15px]  shadow-lg">
           {/* Message Text Size */}
 
           <div
             
-            className={`h-[98px] w-full px-[20px] pt-[15px] transition-colors duration-200 ${panelBackgroundColor}`}
+            className={`h-[98px] w-full px-[20px] pt-[15px] transition-colors duration-200 border-t border-white/6   ${panelBackgroundColor}`}
           >
             {language == "english" ? (
               <div
@@ -843,7 +842,7 @@ export default function ChatSettings({
 
           <div
             
-            className={`${panelBackgroundColor} h-[52px] w-full px-[20px] transition-colors duration-200`}>
+            className={`${panelBackgroundColor} h-[52px] w-full px-[20px] transition-colors duration-200 border-b border-white/6`}>
             {language == "english" ? (
               <div className="flex h-[52px] items-center">
                 <div className="flex w-[43px] justify-start">
@@ -862,7 +861,7 @@ export default function ChatSettings({
                 </div>
               </div>
             ) : (
-              <div className="flex flex-row-reverse h-[52px] items-center">
+              <div className="flex flex-row-reverse h-[52px] items-center ">
                 <div className="flex flex-row-reverse w-[43px] justify-start">
                   <FontAwesomeIcon
                     icon={faImage}
@@ -902,7 +901,7 @@ export default function ChatSettings({
 
         <div
           
-          className={`${panelBackgroundColor} mt-[14px] w-full overflow-hidden rounded-[15px] transition-colors duration-200`}
+          className={`${panelBackgroundColor} mt-[14px] w-full overflow-hidden rounded-[15px] transition-colors duration-200 border-y border-white/6 shadow-lg`}
         >
           <div className="px-[20px] pt-[17px]">
             {language == "english" ? (
@@ -1286,7 +1285,7 @@ export default function ChatSettings({
 
         <div
           
-          className={`${panelBackgroundColor} mt-[14px] h-[98px] w-full rounded-[15px] px-[20px] pt-[15px] transition-colors duration-200`}
+          className={`${panelBackgroundColor} mt-[14px] h-[98px] w-full rounded-[15px] px-[20px] pt-[15px] transition-colors duration-200 border-y border-white/6 shadow-lg`}
         >
           {language == "english" ? (
             <div

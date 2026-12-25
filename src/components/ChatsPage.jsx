@@ -20,6 +20,7 @@ export default function ChatsPage({
   accentColor,
   checkBorderColor,
   archivedRow,
+  isDark
 }) {
   const checkedIds = Array.isArray(selectedChatIds) ? selectedChatIds : [];
   const isEnglish = language === "english";
@@ -34,6 +35,8 @@ export default function ChatsPage({
   const archivedPreview = isEnglish
     ? "Your archived conversations"
     : "مکالمه‌هایی که بایگانی کرده‌اید";
+
+    const chatListBackgroundClass = isDark ? "bg-[#181818]" : "bg-[#fff]";
 
   return (
     <div
@@ -53,6 +56,7 @@ export default function ChatsPage({
         gap-0
         z-0
         pt-[140px]
+        ${chatListBackgroundClass}
       `}
     >
       {archivedRow?.visible && (

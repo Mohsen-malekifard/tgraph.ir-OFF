@@ -255,7 +255,7 @@ export default function Username({
             flex
             items-center
             justify-center
-            cursor-pointer
+            cursor-pointer shadow-lg
           `}
         >
           <X size={22.5} />
@@ -290,7 +290,7 @@ export default function Username({
             border-white/6
             flex
             items-center
-            justify-center
+            justify-center shadow-lg
           `}
         >
           <CheckIcon size={22.5} />
@@ -318,7 +318,7 @@ export default function Username({
             flex
             flex-col
             transition-colors
-            duration-200
+            duration-200 border-y border-white/6 shadow-lg
             ${isEnglish ? "items-start" : "items-end"}
           `}
         >

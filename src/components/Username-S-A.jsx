@@ -1,14 +1,88 @@
+
 "use client";
-import { ArrowLeft, Check, X } from "lucide-react";
 
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { CheckIcon, X } from "lucide-react";
 import { useData } from "@/context/DataContext";
+import { useTheme } from "@/context/ThemeContext";
+import { useA } from "@/context/AContext";
 
-export default function Username_S_A({ setActiveB }) {
+export default function Username_S_A({
+  setDes,
+  theme,
+  isDark,
+  language,
+  isActive,
+}) {
+  const {setActiveA} = useA();
   const { userName } = useData();
-  const [newUserName, setNewUserName] = useState(userName);
-  const inputRef = useRef(null);
+  const { back } = useTheme();
+
+  const isEnglish = language === "english";
+  const isB = false;
+
+  const initialUserName = userName
+    ? String(userName).startsWith("@")
+      ? String(userName)
+      : `@${userName}`
+    : "@";
+
+  const [newUserName, setNewUserName] = useState(initialUserName);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+
+  const inputRef = useRef(null);
+
+  /*
+  |--------------------------------------------------------------------------
+  | Theme
+  |--------------------------------------------------------------------------
+  */
+
+  const mainTextClass = isDark
+    ? "text-white"
+    : "text-[#252525]";
+
+  const inputTextClass = isDark
+    ? "text-white caret-white"
+    : "text-[#252525] caret-[#252525]";
+
+  const grayTextClass = isDark
+    ? "text-gray-500"
+    : "text-gray-700";
+
+  const placeholderClass = isDark
+    ? "placeholder:text-gray-500"
+    : "placeholder:text-gray-600";
+
+  const headerTextClass = isDark
+    ? "text-white"
+    : "text-[#252525]";
+
+  const pageBackgroundColor = back[1];
+  const panelBackgroundColor = back[2];
+
+  const accentTextClass = theme === "blue"
+    ? isDark
+      ? "text-[#91a8ef]"
+      : "text-[#1278e6]"
+    : isDark
+      ? "text-[#f08080]"
+      : "text-[#d93636]";
+
+  /*
+  |--------------------------------------------------------------------------
+  | Username Validation
+  |--------------------------------------------------------------------------
+  */
+
+  const isValidUsername = /^@[A-Za-z0-9_]{5,19}$/.test(
+    newUserName
+  );
+
+  const hasChanged = newUserName !== initialUserName;
+
+  const canSave = hasChanged && isValidUsername;
 
   const handleChange = (e) => {
     const newValue = e.target.value;
@@ -17,11 +91,8 @@ export default function Username_S_A({ setActiveB }) {
 
     const usernameWithoutAt = newValue.slice(1);
 
-    const allowedChars =
-      "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_";
-
-    const isValid = [...usernameWithoutAt].every((char) =>
-      allowedChars.includes(char)
+    const isValid = /^[A-Za-z0-9_]{0,19}$/.test(
+      usernameWithoutAt
     );
 
     if (isValid) {
@@ -30,88 +101,322 @@ export default function Username_S_A({ setActiveB }) {
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === "Backspace" && inputRef.current.selectionStart <= 1) {
+    if (
+      e.key === "Backspace" &&
+      inputRef.current.selectionStart <= 1
+    ) {
       e.preventDefault();
     }
   };
 
+  /*
+  |--------------------------------------------------------------------------
+  | Synchronize Username
+  |--------------------------------------------------------------------------
+  */
+
+  useEffect(() => {
+    setNewUserName(initialUserName);
+  }, [initialUserName]);
+
+  useEffect(() => {
+  if (!isActive) return;
+
+  const timer = setTimeout(() => {
+    inputRef.current?.focus({ preventScroll: true });
+  }, 330);
+
+  return () => clearTimeout(timer);
+}, [isActive]);
+
+  /*
+  |--------------------------------------------------------------------------
+  | Panel Entrance Animation
+  |--------------------------------------------------------------------------
+  */
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setIsVisible(true);
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  /*
+  |--------------------------------------------------------------------------
+  | Scroll
+  |--------------------------------------------------------------------------
+  */
+
+  const handleScroll = (e) => {
+    setIsScrolled(e.currentTarget.scrollTop > 10);
+  };
+
+  /*
+  |--------------------------------------------------------------------------
+  | Render
+  |--------------------------------------------------------------------------
+  */
+
   return (
-    <>
+    <div
+      onScroll={handleScroll}
+      className={`
+        absolute
+        inset-0
+        ${pageBackgroundColor}
+        h-screen
+        w-full
+        min-w-0
+        max-w-full
+        overflow-x-hidden
+        overflow-y-auto
+        scrollbar-none
+        pb-[200px]
+        overscroll-contain
+  
+      `}
+      style={{
+        transform: isVisible
+          ? "translateX(0)"
+          : "translateX(100%)",
+        opacity: isVisible ? 1 : 0,
+      }}
+    >
+
+      {/* Header */}
+
       <div
-        onScroll={(e) => {
-          setIsScrolled(e.currentTarget.scrollTop > 10);
-        }}
-        className="w-full h-screen bg-[#1D202E] overflow-hidden max-md:overflow-y-scroll scrollbar-none"
+        className={`fixed ${
+          isB ? "w-3/3 min-md:w-2/3" : "w-3/3"
+        } h-[110px] z-[40] flex items-center justify-between px-[15px] ${headerTextClass}`}
       >
-        {/* <div className="w-full h-[9%] px-[20px] bg-[#262B3D] flex items-center justify-between">
-          <div className="flex items-center gap-[40px] text-white">
-            <span>
-              <ArrowLeft />
-            </span>
-            <span className="text-white font-bold text-[20px]">Username</span>
-          </div>
-          <span
-            className={`text-white transition-all transition-diiscrerte ${
-              newUserName == userName || newUserName.length < 6
-                ? "opacity-0"
-                : "opacity-100"
-            }`}
-          >
-            <Check />
-          </span>
-        </div> */}
+
+        {/* Layer 1: soft blur across the whole header */}
+
         <div
-          className={`flex px-[15px] w-full h-[54px] items-center justify-between ${
-            isScrolled ? "bg-[#31364d]" : "bg-[#1D202E]"
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 backdrop-blur-[7px] transition-opacity duration-300 ease-out ${
+            isScrolled ? "opacity-100" : "opacity-0"
           }`}
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%)",
+            maskImage:
+              "linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%)",
+          }}
+        />
+
+        {/* Layer 2: stronger blur at the top, fading out toward the bottom */}
+
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 backdrop-blur-[3.5px] transition-opacity duration-300 ease-out ${
+            isScrolled ? "opacity-100" : "opacity-0"
+          }`}
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(to bottom, #000 0%, #000 35%, transparent 75%)",
+            maskImage:
+              "linear-gradient(to bottom, #000 0%, #000 35%, transparent 75%)",
+          }}
+        />
+
+        {/* Layer 3: dark (or white in light mode) gradient on top of the blur */}
+
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 bg-linear-to-b transition-opacity duration-300 ease-out ${
+            isDark
+              ? "from-[#000]/55 via-[#000]/20"
+              : "from-[#ffffff]/55 via-[#ffffff]/20"
+          } to-transparent ${
+            isScrolled ? "opacity-100" : "opacity-0"
+          }`}
+        />
+
+        {/* Close Button */}
+
+        <div
+          onClick={() => setActiveA(null)}
+          className={`
+            w-[50px]
+            h-[50px]
+            rounded-full
+            ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
+            z-[50]
+            top-[14px]
+            left-[15px]
+            absolute
+            border-y
+            border-white/6
+            flex
+            items-center
+            justify-center
+            cursor-pointer shadow-lg
+          `}
         >
-          <div className="flex gap-[30px] text-white">
-            <span onClick={() => setActiveB("account-s-a")}>
-              <ArrowLeft />
-            </span>
-            <span className="text-[17px] font-semibold">Username</span>
-          </div>
-          <span
-            className={`text-white transition-all transition-diiscrerte ${
-              newUserName == userName || newUserName.length < 6
-                ? "opacity-0"
-                : "opacity-100"
-            }`}
-          >
-            <Check />
-          </span>
+          <X size={22.5} />
         </div>
-        <div className="max-w-full h-[12%] bg-white/10 rounded-2xl px-[20px] py-[15px] flex flex-col items-start mt-[15px] mx-[15px] ">
-          <span className="text-blue-300 font-semibold text-[16px]">
-            Set username
+
+        {/* Header Title */}
+
+        <span
+          className={`relative text-[17px] -mt-[41px] font-bold mx-auto`}
+        >
+          {isEnglish ? "Username" : "تغییر نام کاربری"}
+        </span>
+
+        {/* Header Check */}
+
+        <div
+          className={`
+            ${canSave && "scale-100 opacity-100"}
+            transition-all
+            duration-250
+            scale-0
+            opacity-0
+            w-[50px]
+            h-[50px]
+            rounded-full
+            ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
+            z-[50]
+            top-[14px]
+            right-[15px]
+            absolute
+            border-y
+            border-white/6
+            flex
+            items-center
+            justify-center shadow-lg
+          `}
+        >
+          <CheckIcon size={22.5} />
+        </div>
+
+      </div>
+
+      {/* Username Content */}
+
+      <div className="mt-[80px]">
+
+        {/* Username Input */}
+
+        <div
+          className={`
+            relative
+            mx-[15px]
+            mt-[15px]
+            max-w-full
+            rounded-2xl
+            ${panelBackgroundColor}
+            h-[115px]
+            py-[15px]
+            px-[20px]
+            flex
+            flex-col
+            transition-colors
+            duration-200 border-y border-white/6 shadow-lg
+            ${isEnglish ? "items-start" : "items-end"}
+          `}
+        >
+
+          <span
+            className={`
+              font-semibold
+              text-[16px]
+              ${accentTextClass}
+            `}
+          >
+            {isEnglish ? "Set username" : "نام کاربری"}
           </span>
 
           <input
             ref={inputRef}
             required
-            minLength={5}
+            minLength={6}
             maxLength={20}
             type="text"
-            autoFocus
+            dir="ltr"
+            
             autoComplete="off"
+            spellCheck={false}
             value={newUserName}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
-            className=" border-0 caret-white text-white font-medium border-gray-700 w-full mt-[10px] h-[60px] appearance-none outline-0"
+            placeholder="@username"
+            className={`
+              border-0
+              bg-transparent
+              ${inputTextClass}
+              ${placeholderClass}
+              font-medium
+              text-[15px]
+              text-left
+              w-full
+              h-[55px]
+              appearance-none
+              outline-0
+              resize-none
+            `}
           />
+
         </div>
-        <div className="flex flex-col gap-[15px] text-justify pt-[10px] px-[20px] w-full h-screen text-gray-400/80 text-[15px] tracking-normal font-normal">
-          <span>
-            You can choose a username on Telegraph. if you do, people will be
-            able to find you by this username and contact you without needing
-            your phone number.
-          </span>
-          <span className="tracking-normal">
-            You can use a-z, 0-9 and underscores. Minimum length is 5
-            characters.
-          </span>
+
+        {/* Description */}
+
+        <div
+          className={`
+            flex
+            flex-col
+            gap-[15px]
+            text-justify
+            pt-[10px]
+            px-[20px]
+            w-full
+            text-[15px]
+            tracking-normal
+            font-normal
+            leading-[25px]
+            ${grayTextClass}
+          `}
+        >
+
+          {isEnglish ? (
+            <>
+              <span>
+                You can choose a username on Telegraph. If you do,
+                people will be able to find you by this username and
+                contact you without needing your phone number.
+              </span>
+
+              <span className="tracking-normal">
+                You can use a-z, 0-9 and underscores. Minimum length
+                is 5 characters.
+              </span>
+            </>
+          ) : (
+            <>
+              <span>
+                شما می‌توانید برای حساب تلگراف خود یک نام کاربری
+                انتخاب کنید. با انتخاب نام کاربری، دیگران می‌توانند
+                بدون نیاز به شماره تلفن شما را پیدا کنند و با شما
+                ارتباط داشته باشند.
+              </span>
+
+              <span className="tracking-normal">
+                برای نام کاربری می‌توانید از حروف انگلیسی،
+                اعداد و آندرلاین (_) استفاده کنید.
+                حداقل طول نام کاربری ۵ کاراکتر است.
+              </span>
+            </>
+          )}
+
         </div>
+
       </div>
-    </>
+
+    </div>
   );
 }

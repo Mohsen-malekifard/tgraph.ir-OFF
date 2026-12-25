@@ -89,6 +89,9 @@ import {
   faBullhorn,
 } from "@fortawesome/free-solid-svg-icons";
 import { Edit2 } from "lucide-react";
+import { TimerReset } from "lucide-react";
+import { LucideShare } from "lucide-react";
+import { Palette } from "lucide-react";
 
 const data1 = [
   {
@@ -309,8 +312,8 @@ const categories = [
 
 // تنظیمات انیمیشن انتقال بین صفحات پایین (چت‌ها / مخاطبین / تنظیمات / پروفایل)
 const PAGE_TRANSITION = {
-  duration: 440, // مدت زمان ورود صفحه (ms)
-  distance: 32, // فاصلهٔ جابه‌جایی افقی (px)
+  duration: 500, // مدت زمان ورود صفحه (ms)
+  distance: 62, // فاصلهٔ جابه‌جایی افقی (px)
   easing: "cubic-bezier(0.22, 1, 0.36, 1)", // ease-out نرم
 };
 
@@ -564,6 +567,7 @@ const mutedTabTextClass = isDark
   const [isOpen5, setIsOpen5] = useState(false);
   const [isOpen6, setIsOpen6] = useState(false);
   const [isOpen7, setIsOpen7] = useState(false);
+  const [isOpen8, setIsOpen8] = useState(false);
 
   const [activeCategory, setActiveCategory] = useState(0);
   const [activeCategory2, setActiveCategory2] = useState(0);
@@ -646,6 +650,7 @@ const headerIconClass = isDark
 
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [selectedConversation2, setSelectedConversation2] = useState(null);
+  const [isO, setIsO] = useState(false);
 
   const [indicator, setIndicator] = useState({
     left: 0,
@@ -777,7 +782,11 @@ const chatListBackgroundColor = isDark ? "bg-[#202020]" : "bg-[#fff]";
     if (index === activeCategory2) {
       return;
     }
-
+    if (index == "3"){
+      setIsO(true);
+    }else {
+      setIsO(false);
+    }
     // صفحهٔ جدید از سمتی وارد می‌شود که تب آن در نوار پایین قرار دارد.
     // در حالت انگلیسی تب‌ها چپ‌به‌راست‌اند و در حالت فارسی راست‌به‌چپ.
     const movingForward = index > activeCategory2;
@@ -1482,7 +1491,7 @@ const filteredChats = useMemo(() => {
     <div
       data-app-theme={isDark ? "dark" : "light"}
       data-app-color={theme}
-        className={`w-full h-screen ${pageBackgroundClass} flex flex-row m-0 p-0 overflow-hidden min-w-0 transition-colors duration-200`}
+        className={`w-full h-screen  flex flex-row m-0 p-0 overflow-hidden min-w-0 transition-colors duration-200`}
       >
 
         
@@ -1493,7 +1502,7 @@ const filteredChats = useMemo(() => {
         >
           {/* Chat List */}
           <div
-            className={`order-1 h-screen min-w-0 max-w-full w-1/3 shrink-0 ${chatListBackgroundClass} backdrop-blur-md flex flex-col max-md:w-full transition-colors duration-200`}
+            className={`${pageBackgroundClass} order-1 h-screen min-w-0 max-w-full w-1/3 shrink-0 backdrop-blur-md flex flex-col max-md:w-full overflow-hidden transition-colors duration-200`}
           >
 
 
@@ -1511,7 +1520,7 @@ const filteredChats = useMemo(() => {
               {/* Header */}
               <div
                 className={`
-                  bg-transparent
+                  ${chatListBackgroundClass}
                   absolute top-0
                   w-full
                   overflow-hidden
@@ -2250,7 +2259,7 @@ const filteredChats = useMemo(() => {
               items-center
               justify-between
               px-[13.5px]
-              
+              shadow-lg
             `}
           >
             {!isOpen7 && (
@@ -2317,7 +2326,7 @@ const filteredChats = useMemo(() => {
                     {isOpen && (
                       <div
                         onClick={() => setIsOpen(false)}
-                        className="fixed inset-0 z-[40]"
+                        className="pointer-events-none fixed inset-0 z-[40]"
                       />
                     )}
 
@@ -2380,7 +2389,7 @@ const filteredChats = useMemo(() => {
                     <div
                       className={`${
                         back[2]
-                      } max-w-full rounded-2xl h-auto py-[7px] flex flex-col items-start mt-[15px] mx-[15px] box-border`}
+                      } border-y border-white/6 shadow-lg max-w-full rounded-2xl h-auto py-[7px] flex flex-col items-start mt-[15px] mx-[15px] box-border`}
                     >
                       <div
                         onClick={() => setDes("account")}
@@ -2629,7 +2638,7 @@ const filteredChats = useMemo(() => {
                     <div
                       className={`${
                          back[2]
-                      } max-w-full rounded-2xl h-auto py-[7px] flex flex-col ${
+                      } border-y border-white/6 shadow-lg max-w-full rounded-2xl h-auto py-[7px] flex flex-col ${
                         language == "english" ? "items-start" : "items-end"
                       } mt-[15px] mx-[15px] box-border`}
                     >
@@ -2708,12 +2717,18 @@ const filteredChats = useMemo(() => {
                   activeCategory2 == 3 ? `${back[1]}` : "hidden"
                 }`}
               >
+
+               
+
+
                 {isOpen1 && (
                   <div
                     onClick={() => setIsOpen1(false)}
                     className="bg-black/60 z-40 w-full h-screen absolute"
                   />
                 )}
+
+          
 
                 {isOpen2 && (
                   <div
@@ -2743,113 +2758,117 @@ const filteredChats = useMemo(() => {
                       Connecting...
                     </h1>
 
-                    <span className="text-white/70 p-1 flex flex-row-reverse gap-[25px] items-center">
-                      <span
-                        onClick={() => setIsOpen(true)}
-                        className="cursor-pointer"
-                      >
-                        <EllipsisVertical size={20} />
-                      </span>
-                    </span>
+                    {isOpen && (
+                      <div
+                        onClick={() => setIsOpen(false)}
+                        className={`${isDark ? "bg-black/17" : "bg-black/7"} fixed inset-0 z-[40]`}
+                      />
+                    )}
+
+                    <div
+  className={`
+    ${
+      isOpen
+        ? `pl-[12.5px] pr-[20px] py-[15px] rounded-2xl ${
+            isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
+          }`
+        : `rounded-3xl ${
+            isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
+          }`
+    }
+    transition-all
+    duration-300 overflow-hidden
+    ease-[cubic-bezier(0.16,1,0.3,1)]
+    z-[100]
+    top-[14px]
+    right-[15px]
+    fixed
+    border-y border-white/6
+    flex
+    items-center
+    justify-between shadow-lg
+    px-[13.5px] ${isOpen ? "w-[260px] h-auto" : "w-[50px] h-[50px]"}
+  `}
+  
+>
+  {!isOpen && (
+    <span
+      onClick={() => setIsOpen(true)}
+      className={`
+        transition-all
+        duration-300
+        cursor-pointer
+        ${isOpen ? "opacity-0" : "opacity-100"}
+      `}
+    >
+      <EllipsisVertical size={22} />
+    </span>
+  )}
+
+
+    <div className={`overflow-hidden text-nowrap flex flex-col gap-[27px] font-normal text-[17px] ml-[7px] transition-all duration-750 ${isOpen ? "opacity-100" : "opacity-0"}`}>
+
+      
+
+      <div
+        className={`
+          flex items-center
+          gap-[19px]
+          w-full
+          
+        `}
+      >
+        <div className="shrink-0"><Palette size={22.5} /></div>
+
+        <span className="tracking-wide">
+          Change profile color
+        </span>
+      </div>
+
+      <div
+      onClick={()=>setActiveA("username-s-a")}
+        className={`
+          flex items-center 
+          gap-[19px]
+    
+          w-full shrink-0
+          
+        `}
+      >
+        <div className="shrink-0"><FontAwesomeIcon icon={faAt} size="22.5" /></div>
+
+        <span className="tracking-wide">
+          Change username
+        </span>
+      </div>
+
+      <div
+        className={`
+          flex items-center
+          gap-[19px]
+    
+          w-full
+      
+        `}
+      >
+        <div className="shrink-0"><FontAwesomeIcon icon={faLink} size="22.5"/></div>
+
+        <span className="tracking-wide">
+          Copy link to profile
+        </span>
+      </div>
+
+    </div>
+  
+</div>
                   </div>
                 </div>
 
                 {activeCategory2 == 3 && (
                   <div className={`${back[1]} relative`}>
-                    {isOpen && (
-                      <div
-                        onClick={() => setIsOpen(false)}
-                        className="fixed inset-0 z-[40]"
-                      />
-                    )}
+                    
 
-                    <div
-                      className={`fixed z-[100] ${
-                        back[2]
-                      } px-[12.5px] py-[12.5px] w-[200px] rounded-[5px] top-[22.5px] right-[20px] flex flex-col gap-[25px] origin-top-right transition-all duration-200 ease-out ${
-                        isOpen
-                          ? "opacity-100 scale-100 translate-x-0 translate-y-0 pointer-events-auto"
-                          : "opacity-0 scale-0 translate-x-[-10px] translate-y-[10px] pointer-events-none"
-                      }`}
-                    >
-                      {language == "english" ? (
-                        <div className="flex gap-[10px]">
-                          <span className="text-gray-300">
-                            <FontAwesomeIcon icon={faPalette} />
-                          </span>
-
-                          <span className="text-white font-semibold tracking-tight">
-                            Change profile color
-                          </span>
-                        </div>
-                      ) : (
-                        <div className="flex flex-row-reverse gap-[10px]">
-                          <span className="text-gray-300">
-                            <FontAwesomeIcon icon={faPalette} />
-                          </span>
-
-                          <span className="text-white font-semibold tracking-tight">
-                            تغییر رنگ حساب
-                          </span>
-                        </div>
-                      )}
-
-                      {language == "english" ? (
-                        <div
-                          onClick={() => setActiveA("username-t-a")}
-                          className="flex gap-[10px]"
-                        >
-                          <span className="text-gray-300">
-                            <FontAwesomeIcon icon={faAt} />
-                          </span>
-
-                          <span className="text-white font-semibold tracking-tight">
-                            Change username
-                          </span>
-                        </div>
-                      ) : (
-                        <div
-                          onClick={() => setActiveA("username-t-a")}
-                          className="flex flex-row-reverse gap-[10px]"
-                        >
-                          <span className="text-gray-300">
-                            <FontAwesomeIcon icon={faAt} />
-                          </span>
-
-                          <span className="text-white font-semibold tracking-tight">
-                            تغییر نام کاربری
-                          </span>
-                        </div>
-                      )}
-
-                      {language == "english" ? (
-                        <div
-                          onClick={() => setIsOpen(false)}
-                          className="flex gap-[10px]"
-                        >
-                          <span className="text-gray-300">
-                            <FontAwesomeIcon icon={faLink} />
-                          </span>
-
-                          <span className="text-white font-semibold tracking-tight">
-                            Copy link to profile
-                          </span>
-                        </div>
-                      ) : (
-                        <div
-                          onClick={() => setIsOpen(false)}
-                          className="flex flex-row-reverse gap-[10px]"
-                        >
-                          <span className="text-gray-300">
-                            <FontAwesomeIcon icon={faLink} />
-                          </span>
-
-                          <span className="text-white font-semibold tracking-tight">
-                            کپی لینک پروفایل
-                          </span>
-                        </div>
-                      )}
-                    </div>
+                    
 
                     <div className="mt-[5px] flex flex-col items-center justify-center w-full">
                       <div className="relative w-[110px] h-[110px] rounded-full object-cover bg-[url(/icon.png)] bg-cover bg-center" />
@@ -2869,7 +2888,7 @@ const filteredChats = useMemo(() => {
                       <span
                         className={`basis-1/3 ${
                           back[2]
-                        } h-[55px] rounded-2xl flex flex-col items-center justify-center text-white gap-[1.7px]`}
+                        } h-[55px] rounded-2xl flex flex-col items-center justify-center text-white gap-[1.7px] border-y border-white/6 shadow-lg`}
                       >
                         <span>
                           <FontAwesomeIcon icon={faCamera} />
@@ -2884,7 +2903,7 @@ const filteredChats = useMemo(() => {
                         onClick={() => setActiveA("account")}
                         className={`basis-1/3 ${
                           back[2]
-                        } h-[55px] rounded-2xl flex flex-col items-center justify-center text-white gap-[1.7px]`}
+                        } h-[55px] rounded-2xl flex flex-col items-center justify-center text-white gap-[1.7px] border-y border-white/6 shadow-lg`}
                       >
                         <span>
                           <FontAwesomeIcon icon={faPen} />
@@ -2899,7 +2918,7 @@ const filteredChats = useMemo(() => {
                         onClick={() => {setActiveA("settings");}}
                         className={`basis-1/3 ${
                           back[2]
-                        } h-[55px] rounded-2xl flex flex-col items-center justify-center text-white gap-[1.7px]`}
+                        } h-[55px] rounded-2xl flex flex-col items-center justify-center text-white gap-[1.7px] border-y border-white/6 shadow-lg`}
                       >
                         <span>
                           <FontAwesomeIcon icon={faGear} />
@@ -2914,7 +2933,7 @@ const filteredChats = useMemo(() => {
                     <div
                       className={`${
                         back[2]
-                      } max-w-full rounded-2xl h-auto py-[7px] flex flex-col items-start mt-[20px] mx-[15px] box-border`}
+                      } max-w-full rounded-2xl h-auto py-[7px] flex flex-col items-start mt-[20px] mx-[15px] box-border border-y border-white/6 shadow-lg`}
                     >
                       <div className="flex gap-[17px] items-center h-[57px] w-full px-[20px]">
                         <div
@@ -3147,6 +3166,7 @@ const filteredChats = useMemo(() => {
               
               {/* Chats */}
               {activeCategory2 == 0 && (
+                
                 <ChatsPage
                   data={filteredChats}
                   chatsRef={chatsRef}
@@ -3176,6 +3196,7 @@ const filteredChats = useMemo(() => {
                       setShowArchived((previous) => !previous);
                     },
                   }}
+                  isDark={isDark}
                 /> 
               )}
               
@@ -3457,10 +3478,9 @@ const filteredChats = useMemo(() => {
   className={`
     order-2
     h-screen
-    min-w-0
-    max-w-full
-    w-2/3
-    shrink-0
+      min-md:w-2/3
+    max-md:inset-x-0
+    shrink-0 grow-0
     overflow-hidden
     ${!activeB ? "hidden" : ""}
     max-md:absolute

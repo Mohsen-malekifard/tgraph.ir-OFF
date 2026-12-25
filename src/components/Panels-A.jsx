@@ -6,7 +6,6 @@ import { useData } from "@/context/DataContext";
 import { useTheme } from "@/context/ThemeContext";
 
 import Username from "./Username";
-import Username_T_A from "./Username-T-A";
 import Username_S_A from "./Username-S-A";
 import Account from "./Account";
 import Account_S_A from "./Account-S-A";
@@ -172,14 +171,7 @@ export default function PanelsA() {
             )
             }
 
-            {activeA === "username-t-a" && (
-              <Username_T_A
-                theme={theme}
-                isDark={isDark}
-                language={language}
-                setActiveB={setActiveA}
-              />
-            )}
+        
 
             {activeA === "username-s-a" && (
               <Username_S_A

@@ -296,7 +296,7 @@ export default function Account({ activeB,
               border-white/6
               flex
               items-center
-              justify-center
+              justify-center shadow-lg
             `}
           >
             <X size={22.5}/>
@@ -324,7 +324,7 @@ export default function Account({ activeB,
               border-white/6
               flex
               items-center
-              justify-center
+              justify-center shadow-lg
             `}
           >
             <CheckIcon size={22.5}/>
@@ -357,7 +357,7 @@ export default function Account({ activeB,
               flex
               flex-col
               transition-colors
-              duration-200
+              duration-200 border-y border-white/6 shadow-lg
               ${isEnglish ? "items-start pl-[20px]" : "items-end pr-[20px]"}
             `}
           >
@@ -436,7 +436,7 @@ export default function Account({ activeB,
               flex
               flex-col
               transition-colors
-              duration-200
+              duration-200 border-y border-white/6 shadow-lg
             `}
           >
             <div
@@ -543,7 +543,7 @@ export default function Account({ activeB,
               mx-[15px]
               box-border
               transition-colors
-              duration-200
+              duration-200 border-y border-white/6 shadow-lg
             `}
           >
             <span
@@ -708,7 +708,7 @@ export default function Account({ activeB,
               mb-[20px]
               box-border
               transition-colors
-              duration-200
+              duration-200 border-y border-white/6 shadow-lg
             `}
           >
 
