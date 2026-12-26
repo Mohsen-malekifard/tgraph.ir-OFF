@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
+import { FolderPlus } from "lucide-react";
 
 const STORAGE_KEY = "telegraph_chat_folders_v1";
 const EMPTY_ARRAY = [];
@@ -869,7 +870,7 @@ export default function ChatFolders({
       </div>
 
       <section
-        className={`${panelBackgroundColor} overflow-hidden rounded-2xl px-[18px] py-[14px]`}
+        className={`${panelBackgroundColor} overflow-hidden rounded-2xl px-[18px] py-[14px] border-y border-white/6 shadow-lg`}
       >
         <div
           className={`mb-[8px] text-[14px] font-semibold ${accentTextClass}`}
@@ -1052,7 +1053,7 @@ export default function ChatFolders({
       </section>
 
       <section
-        className={`${panelBackgroundColor} mt-[14px] flex min-h-[58px] items-center justify-between gap-[12px] rounded-2xl px-[18px] py-[12px]`}
+        className={`${panelBackgroundColor} mt-[14px] flex min-h-[58px] items-center justify-between gap-[12px] rounded-2xl px-[18px] py-[12px] border-y border-white/6 shadow-lg`}
       >
         <div className="flex min-w-0 items-center gap-[9px]">
           <span className={`text-[14px] ${mainTextClass}`}>
@@ -1112,7 +1113,7 @@ export default function ChatFolders({
       dir={isEnglish ? "ltr" : "rtl"}
     >
       <section
-        className={`${panelBackgroundColor} rounded-2xl px-[18px] py-[14px]`}
+        className={`${panelBackgroundColor} rounded-2xl px-[18px] py-[14px] border-y border-white/6 shadow-lg`}
       >
         <div
           className={`mb-[8px] text-[13px] font-semibold ${accentTextClass}`}
@@ -1196,7 +1197,7 @@ export default function ChatFolders({
       </section>
 
       <section
-        className={`${panelBackgroundColor} mt-[14px] overflow-hidden rounded-2xl px-[18px] py-[14px]`}
+        className={`${panelBackgroundColor} mt-[14px] overflow-hidden rounded-2xl px-[18px] py-[14px] border-y border-white/6 shadow-lg`}
       >
         <div
           className={`mb-[7px] text-[13px] font-semibold ${accentTextClass}`}
@@ -1235,7 +1236,7 @@ export default function ChatFolders({
       </p>
 
       <section
-        className={`${panelBackgroundColor} mt-[14px] rounded-2xl px-[18px] py-[14px]`}
+        className={`${panelBackgroundColor} mt-[14px] rounded-2xl px-[18px] py-[14px] border-y border-white/6 shadow-lg`}
       >
         <div className="mb-[13px] flex items-center justify-between gap-[10px]">
           <div
@@ -1309,7 +1310,7 @@ export default function ChatFolders({
       </p>
 
       <section
-        className={`${panelBackgroundColor} mt-[14px] rounded-2xl px-[18px] py-[14px]`}
+        className={`${panelBackgroundColor} mt-[14px] rounded-2xl px-[18px] py-[14px] border-y border-white/6 shadow-lg`}
       >
         <div
           className={`mb-[9px] flex items-center gap-[8px] text-[13px] font-semibold ${accentTextClass}`}
@@ -1966,21 +1967,31 @@ export default function ChatFolders({
 
         <button
           type="button"
-          onClick={handleBack}
+          onClick={()=>setDes(null)}
           aria-label={
             isEnglish
               ? "Back"
               : "بازگشت"
           }
-          className={`absolute left-[15px] top-[14px] z-[50] flex h-[40px] w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full outline-1 outline-white/10 -outline-offset-1 ${
-            isDark
-              ? "bg-[#151515]"
-              : "bg-[#edebeb]"
-          }`}
+          className={`
+              w-[50px]
+              h-[50px]
+              rounded-full
+              ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
+              z-[10]
+              top-[14px]
+              left-[15px]
+              absolute
+              border-y
+              border-white/6
+              flex
+              items-center
+              justify-center shadow-lg
+            `}
         >
-          <ArrowRight
-            size={20}
-            className={isEnglish ? "" : "rotate-180"}
+          <X
+            size={22.5}
+          
           />
         </button>
 
@@ -1990,63 +2001,80 @@ export default function ChatFolders({
             : "پوشه‌های چت"}
         </span>
 
-        <div
-          className={`${
-            isMenuOpen
-              ? `min-w-[160px] h-auto px-[15px] py-[10px] rounded-2xl ${
-                  isDark
-                    ? "bg-[#151515]"
-                    : "bg-[#edebeb]"
-                }`
-              : `w-[85px] h-[40px] px-[12.5px] rounded-3xl ${
-                  isDark
-                    ? "bg-[#151515]"
-                    : "bg-[#edebeb]"
-                }`
-          } absolute right-[15px] top-[14px] z-[50] flex items-center justify-between outline-1 outline-white/10 -outline-offset-1 transition-all duration-100 ease-in-out`}
-        >
-          {!isMenuOpen && (
-            <span className="transition-opacity duration-100">
-              <Search size={20} />
-            </span>
-          )}
+        
 
-          {!isMenuOpen && (
-            <button
-              type="button"
-              onClick={() => setIsMenuOpen(true)}
-              aria-label={
-                isEnglish
-                  ? "More options"
-                  : "گزینه‌های بیشتر"
-              }
-              className="transition-opacity duration-100"
-            >
-              <EllipsisVertical size={20} />
-            </button>
-          )}
 
-          {isMenuOpen && (
-            <button
-              type="button"
-              onClick={startNewFolder}
-              className="flex w-full items-center gap-[10px] text-left transition-opacity duration-100"
-            >
-              <Plus
-                size={20}
-                className={accentTextClass}
-              />
 
-              <span
-                className={`text-[13px] tracking-wide ${menuTextClass}`}
-              >
-                {isEnglish
-                  ? "Create New Folder"
-                  : "ساخت پوشه جدید"}
-              </span>
-            </button>
-          )}
-        </div>
+
+         <div
+  className={`
+    ${
+      isMenuOpen
+        ? `pl-[12.5px] pr-[20px] py-[15px] rounded-2xl ${
+            isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
+          }`
+        : `rounded-3xl ${
+            isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
+          }`
+    }
+    transition-all
+    duration-300 overflow-hidden
+    ease-[cubic-bezier(0.16,1,0.3,1)]
+    z-[100]
+    top-[14px]
+    right-[15px]
+    fixed
+    border-y border-white/6
+    flex
+    items-center
+    justify-between shadow-lg
+    px-[13.5px] ${isMenuOpen ? "w-[260px] h-auto" : "w-[50px] h-[50px]"}
+  `}
+  
+>
+  {!isMenuOpen && (
+    <span
+      onClick={() => setIsMenuOpen(true)}
+      className={`
+        transition-all
+        duration-300
+        cursor-pointer
+        ${isMenuOpen ? "opacity-0" : "opacity-100"}
+      `}
+    >
+      <EllipsisVertical size={22} />
+    </span>
+  )}
+
+  
+    <div className={`overflow-hidden text-nowrap flex flex-col gap-[27px] font-normal text-[17px] ml-[7px] transition-all duration-750 w-full ${isMenuOpen ? "opacity-100" : "opacity-0"}`}>
+
+      <div
+      onClick={startNewFolder}
+        className={`
+          flex items-center
+          gap-[19px]
+        
+          w-full
+      
+        `}
+      >
+        <FolderPlus size={22.5} />
+
+        <span className="tracking-wide">
+          ساخت پوشه جدید
+        </span>
+      </div>
+
+      
+
+      
+
+      
+
+    </div>
+  
+</div>
       </header>
 
       {/* Main page scroll content */}
@@ -2067,7 +2095,7 @@ export default function ChatFolders({
               : "بستن منو"
           }
           onClick={() => setIsMenuOpen(false)}
-          className="fixed inset-0 z-[35] cursor-default"
+          className={`${isDark ? "bg-black/17" : "bg-black/3"} fixed inset-0 z-[35] cursor-default`}
         />
       )}
 

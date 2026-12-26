@@ -312,9 +312,9 @@ export default function Username({
             max-w-full
             rounded-2xl
             ${panelBackgroundColor}
-            h-[115px]
-            py-[15px]
-            px-[20px]
+            h-[85px]
+            pt-[8px]
+            px-[18px]
             flex
             flex-col
             transition-colors

@@ -502,7 +502,7 @@ export default function ChatSettings({
 {isOpen7 && (
                       <div
                         onClick={() => setIsOpen7(false)}
-                        className={`${isDark ? "bg-black/17" : "bg-black/7"} fixed inset-0 z-[40]`}
+                        className={`${isDark ? "bg-black/17" : "bg-black/3"} fixed inset-0 z-[40]`}
                       />
                     )}
          

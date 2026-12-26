@@ -2724,7 +2724,7 @@ const filteredChats = useMemo(() => {
                 {isOpen1 && (
                   <div
                     onClick={() => setIsOpen1(false)}
-                    className="bg-black/60 z-40 w-full h-screen absolute"
+                    className={`${isDark ? "bg-black/17" : "bg-black/3"} z-40 w-full h-screen absolute`}
                   />
                 )}
 
@@ -2733,14 +2733,14 @@ const filteredChats = useMemo(() => {
                 {isOpen2 && (
                   <div
                     onClick={() => setIsOpen2(false)}
-                    className="bg-black/60 z-40 w-full h-screen absolute"
+                    className={`${isDark ? "bg-black/17" : "bg-black/3"} z-40 w-full h-screen absolute`}
                   />
                 )}
 
                 {isOpen3 && (
                   <div
                     onClick={() => setIsOpen3(false)}
-                    className="bg-black/60 z-40 w-full h-screen absolute"
+                    className={`${isDark ? "bg-black/17" : "bg-black/3"} z-40 w-full h-screen absolute`}
                   />
                 )}
 
@@ -2933,9 +2933,9 @@ const filteredChats = useMemo(() => {
                     <div
                       className={`${
                         back[2]
-                      } max-w-full rounded-2xl h-auto py-[7px] flex flex-col items-start mt-[20px] mx-[15px] box-border border-y border-white/6 shadow-lg`}
+                      }  rounded-2xl h-auto py-[7px] flex flex-col items-start mt-[20px] mx-[15px] box-border border-y border-white/6 shadow-lg`}
                     >
-                      <div className="flex gap-[17px] items-center h-[57px] w-full px-[20px]">
+                      <div className=" flex gap-[17px] items-center h-[57px] w-full px-[20px]">
                         <div
                           onClick={() => setIsOpen1(true)}
                           className="relative flex flex-col leading-[22.5px] min-w-full"
@@ -2950,12 +2950,12 @@ const filteredChats = useMemo(() => {
 
                           <div
                             className={`z-50 absolute ${
-                              back[2]
+                              isDark ? "bg-[#212121]" : "bg-[#ffffff]"
                             } px-[12.5px] py-[12.5px] w-[200px] h-auto rounded-[5px] top-[10px] ${
                               language == "english"
                                 ? "left-[170px] origin-top-right"
-                                : "right-[20px] origin-top-left"
-                            } flex flex-col gap-[25px] transition-all duration-200 ease-out ${
+                                : "right-[1px] origin-top-left"
+                            } flex flex-col gap-[25px] transition-all duration-100 ease-out ${
                               isOpen1
                                 ? "opacity-100 scale-100 translate-x-0 translate-y-0 pointer-events-auto"
                                 : "opacity-0 scale-0 translate-x-[-10px] translate-y-[10px] pointer-events-none"
@@ -3033,12 +3033,14 @@ const filteredChats = useMemo(() => {
 
                           <div
                             className={`z-50 absolute ${
-                              back[2]
+                              
+                              isDark ? "bg-[#212121]" : "bg-[#ffffff]"
+                            
                             } px-[12.5px] py-[12.5px] w-[200px] h-auto rounded-[5px] top-[10px] ${
                               language == "english"
                                 ? "left-[170px] origin-top-right"
-                                : "right-[80px] origin-top-left"
-                            } flex flex-col gap-[25px] transition-all duration-200 ease-out ${
+                                : "right-[1px] origin-top-left"
+                            } flex flex-col gap-[25px] transition-all duration-100 ease-out ${
                               isOpen2
                                 ? "opacity-100 scale-100 translate-x-0 translate-y-0 pointer-events-auto"
                                 : "opacity-0 scale-0 translate-x-[-10px] translate-y-[10px] pointer-events-none"
@@ -3091,7 +3093,7 @@ const filteredChats = useMemo(() => {
                               </div>
                             ) : (
                               <div
-                                onClick={() => setActiveA("username-t-a")}
+                                onClick={() => setActiveA("username-s-a")}
                                 className="flex flex-row-reverse gap-[10px]"
                               >
                                 <span className="text-gray-500">
@@ -3122,12 +3124,12 @@ const filteredChats = useMemo(() => {
 
                           <div
                             className={`z-50 absolute ${
-                              back[2]
+                              isDark ? "bg-[#212121]" : "bg-[#ffffff]"
                             } px-[12.5px] py-[12.5px] w-[200px] h-auto rounded-[5px] top-[10px] ${
                               language == "english"
                                 ? "left-[170px] origin-top-right"
-                                : "right-[0px] origin-top-left"
-                            } flex flex-col gap-[25px] transition-all duration-200 ease-out ${
+                                : "right-[1px] origin-top-left"
+                            } flex flex-col gap-[25px] transition-all duration-100 ease-out ${
                               isOpen3
                                 ? "opacity-100 scale-100 translate-x-0 translate-y-0 pointer-events-auto"
                                 : "opacity-0 scale-0 translate-x-[-10px] translate-y-[10px] pointer-events-none"
