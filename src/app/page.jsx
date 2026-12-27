@@ -680,11 +680,12 @@ const mutedTabTextClass = isDark
   const [showArchived, setShowArchived] = useState(false);
   const [isSelectionMenuOpen, setIsSelectionMenuOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [selectedTheme, setSelectedTheme] = useState(10);
-    const [isDayMode, setIsDayMode] = useState(false);
+  const [selectedTheme, setSelectedTheme] = useState(5);
+  const [isDayMode, setIsDayMode] = useState(false);
 
-    const THEME_STORAGE_KEY = "chat_color_theme";
+  const THEME_STORAGE_KEY = "chat_color_theme";
   const DAY_MODE_STORAGE_KEY = "chat_day_mode";
+  const THEME_VERSION_KEY = "chat_theme_default_version";
 
   // مقدار search قبل از استفاده در useEffect تعریف می‌شود.
   const [search, setSearch] = useState("");
@@ -895,6 +896,24 @@ const headerIconClass = isDark
       bg: "radial-gradient(circle at 60% 20%, rgba(217, 79, 79, 0.8), transparent 100%), #ffffff",
       accent: "#ec5454",
       second: "#30313a",
+      pattern:
+        "radial-gradient(circle at 10% 90%, rgba(255,255,255,.08) 1px, transparent 1px)",
+    },
+    {
+      isDark: true,
+      id: 5,
+      bg: "radial-gradient(circle at 70% 15%, rgba(168, 85, 247, 0.38), transparent 100%), #09070f",
+      accent: "#c084fc",
+      second: "#30263b",
+      pattern:
+        "radial-gradient(circle at 10% 90%, rgba(255,255,255,.08) 1px, transparent 1px)",
+    },
+    {
+      isDark: false,
+      id: 6,
+      bg: "radial-gradient(circle at 60% 20%, rgba(192, 132, 252, 0.72), transparent 100%), #ffffff",
+      accent: "#9333ea",
+      second: "#403447",
       pattern:
         "radial-gradient(circle at 10% 90%, rgba(255,255,255,.08) 1px, transparent 1px)",
     },
@@ -1404,58 +1423,70 @@ const filteredChats = useMemo(() => {
   );
 
   useEffect(() => {
-    
-
-    const savedTheme = localStorage?.getItem(
-      THEME_STORAGE_KEY
+    const savedVersion = localStorage.getItem(
+      THEME_VERSION_KEY
     );
 
-    const parsedTheme = Number(savedTheme);
+    let nextTheme = "purple";
+    let nextIsDark = true;
+    let nextThemeId = 5;
 
-    let nextTheme = theme === "blue" ? "blue" : "red";
-    let nextIsDark = isDark;
+    // Replace the previous red default once, then preserve user selections.
+    if (savedVersion !== "purple_v2") {
+      localStorage.setItem(THEME_STORAGE_KEY, "5");
+      localStorage.setItem(DAY_MODE_STORAGE_KEY, "false");
+      localStorage.setItem(THEME_VERSION_KEY, "purple_v2");
+    } else {
+      const savedTheme = localStorage.getItem(
+        THEME_STORAGE_KEY
+      );
 
-    let nextThemeId =
-      nextTheme === "blue"
-        ? nextIsDark
-          ? 1
-          : 3
-        : nextIsDark
-          ? 2
-          : 4;
+      const parsedTheme = Number(savedTheme);
 
-    if (
-      savedTheme !== null &&
-      Number.isInteger(parsedTheme) &&
-      parsedTheme >= 1 &&
-      parsedTheme <= themes.length
-    ) {
-      nextThemeId = parsedTheme;
+      if (
+        savedTheme !== null &&
+        Number.isInteger(parsedTheme) &&
+        parsedTheme >= 1 &&
+        parsedTheme <= themes.length
+      ) {
+        nextThemeId = parsedTheme;
 
-      nextTheme =
-        parsedTheme === 1 || parsedTheme === 3
-          ? "blue"
-          : "red";
+        nextTheme =
+          parsedTheme === 1 || parsedTheme === 3
+            ? "blue"
+            : parsedTheme === 5 || parsedTheme === 6
+              ? "purple"
+              : "red";
 
-      nextIsDark =
-        parsedTheme === 1 || parsedTheme === 2;
-    }
+        nextIsDark =
+          parsedTheme === 1 ||
+          parsedTheme === 2 ||
+          parsedTheme === 5;
+      }
 
-    const savedDayMode = localStorage.getItem(
-      DAY_MODE_STORAGE_KEY
-    );
+      const savedDayMode = localStorage.getItem(
+        DAY_MODE_STORAGE_KEY
+      );
 
-    if (savedDayMode !== null) {
-      nextIsDark = savedDayMode !== "true";
+      if (
+        savedDayMode === "true" ||
+        savedDayMode === "false"
+      ) {
+        nextIsDark = savedDayMode !== "true";
+      }
 
       nextThemeId =
         nextTheme === "blue"
           ? nextIsDark
             ? 1
             : 3
-          : nextIsDark
-            ? 2
-            : 4;
+          : nextTheme === "purple"
+            ? nextIsDark
+              ? 5
+              : 6
+            : nextIsDark
+              ? 2
+              : 4;
     }
 
     setSelectedTheme(nextThemeId);
@@ -1472,6 +1503,11 @@ const filteredChats = useMemo(() => {
       DAY_MODE_STORAGE_KEY,
       String(!nextIsDark)
     );
+
+    localStorage.setItem(
+      THEME_VERSION_KEY,
+      "purple_v2"
+    );
   }, []);
 
   const handleDayMode = () => {
@@ -1482,9 +1518,13 @@ const filteredChats = useMemo(() => {
         ? nextIsDark
           ? 1
           : 3
-        : nextIsDark
-          ? 2
-          : 4;
+        : theme === "purple"
+          ? nextIsDark
+            ? 5
+            : 6
+          : nextIsDark
+            ? 2
+            : 4;
 
     setIsDark(nextIsDark);
     setIsDayMode(!nextIsDark);
