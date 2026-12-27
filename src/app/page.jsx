@@ -35,6 +35,24 @@ import {
   CheckCheck,
 } from "lucide-react";
 
+import {
+  Check,
+  QrCode,
+} from "lucide-react";
+
+import {
+  BottomSheet,
+  FloatingButton,
+} from "@/components/Motion";
+
+import {
+  getAvatarColor,
+  getPhoneKey,
+  normalizeDigits,
+  normalizePhone,
+  saveContactToDevice,
+} from "@/lib/contacts";
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import ChatSettings from "@/components/ChatSettings";
 import Account from "@/components/Account";
@@ -536,7 +554,82 @@ function formatContactItem(user) {
   };
 }
 
+
+function OutlinedField({
+  id,
+  label,
+  filled,
+  startFocused = false,
+  palette,
+  children,
+}) {
+  const [focused, setFocused] = useState(startFocused);
+
+  const floating = focused || filled;
+
+  return (
+    <div
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      className={`
+        relative
+        flex
+        h-[50px]
+        items-center
+        rounded-xl
+        border
+        transition-colors
+        duration-150
+        ${
+          focused
+            ? `${palette.accentText} ${palette.accentBorder} shadow-[inset_0_0_0_1px_currentColor]`
+            : `border-white/15 ${palette.mutedText}`
+        }
+      `}
+    >
+      <label
+        htmlFor={id}
+        className={`
+          pointer-events-none
+          absolute
+          z-10
+          whitespace-nowrap
+          transition-all
+          duration-150
+          ${
+            floating
+              ? `-top-[10px] start-[11px] px-[4px] text-[13px] leading-[18px] ${palette.sheet}`
+              : "start-[16px] top-1/2 -translate-y-1/2 text-[16px]"
+          }
+        `}
+      >
+        {label}
+      </label>
+
+      {children}
+    </div>
+  );
+}
+
+function buildPhone(countryCode, localNumber) {
+  const codeDigits = normalizeDigits(countryCode).replace(/\D/g, "");
+
+  const numberDigits = normalizeDigits(localNumber).replace(/\D/g, "");
+
+  if (!numberDigits) return "";
+
+  if (!codeDigits) {
+    return normalizePhone(numberDigits);
+  }
+
+  return normalizePhone(
+    `+${codeDigits}${numberDigits.replace(/^0+/, "")}`
+  );
+}
+
+
 export default function Home() {
+ 
   const { activeB, setActiveB, des, setDes } = useB();
   const { activeA, setActiveA, setIsS, isS } = useA();
   const { setActivePV } = usePV();
@@ -612,6 +705,31 @@ const mutedTabTextClass = isDark
   const loading = false;
   
 const [lowPerformanceMode, setLowPerformanceMode] = useState(false);
+
+ const firstNameRef = useRef(null);
+
+const [isAddContactOpen, setIsAddContactOpen] = useState(false);
+
+const [firstName, setFirstName] = useState("");
+const [contactLastName, setContactLastName] = useState("");
+
+const [countryCode, setCountryCode] = useState("+");
+const [phoneNumber, setPhoneNumber] = useState("");
+
+const [syncToPhone, setSyncToPhone] = useState(false);
+
+const [addContactError, setAddContactError] = useState("");
+const [contactSaving, setContactSaving] = useState(false);
+
+// مخاطبین ساخته‌شده در نسخه آفلاین Home
+const [addedContacts, setAddedContacts] = useState([]);
+
+const contactPalette = {
+  accentText: "text-[#A66AE8]",
+  accentBorder: "border-[#A66AE8]",
+  mutedText: isDark ? "text-gray-400" : "text-[#88838D]",
+  sheet: back[2],
+};
 
 useEffect(() => {
   const nav = window.navigator;
@@ -693,22 +811,38 @@ const headerIconClass = isDark
 
   // Search is performed only against the local demo contacts.
   useEffect(() => {
-    const query = search.trim().toLowerCase();
-    setContactsLoading(false);
-    setContactsError("");
+  const query = normalizeDigits(search.trim()).toLowerCase();
 
-    if (query.length < 2) {
-      setContacts(OFFLINE_CONTACTS);
-      return;
-    }
+  setContactsLoading(false);
+  setContactsError("");
 
-    setContacts(
-      OFFLINE_CONTACTS.filter((contact) =>
-        [contact.firstName, contact.lastName, contact.username, contact.phone]
-          .some((value) => String(value || "").toLowerCase().includes(query))
+  const sourceContacts = [
+    ...addedContacts,
+    ...OFFLINE_CONTACTS,
+  ];
+
+  if (query.length < 2) {
+    setContacts(sourceContacts);
+    return;
+  }
+
+  setContacts(
+    sourceContacts.filter((contact) =>
+      [
+        contact.firstName,
+        contact.lastName,
+        contact.username,
+        contact.phone,
+        contact.mobile,
+        contact.title,
+      ].some((value) =>
+        normalizeDigits(String(value || ""))
+          .toLowerCase()
+          .includes(query)
       )
-    );
-  }, [search]);
+    )
+  );
+}, [search, addedContacts]);
 
   async function handleLogout() {
     // Sign-in and sign-out are disabled in the temporary offline demo.
@@ -1368,6 +1502,167 @@ const filteredChats = useMemo(() => {
       String(!nextIsDark)
     );
   };
+
+  function openAddContact() {
+  setFirstName("");
+  setContactLastName("");
+  setCountryCode("+");
+  setPhoneNumber("");
+  setSyncToPhone(false);
+  setAddContactError("");
+  setIsAddContactOpen(true);
+}
+
+function closeAddContact() {
+  if (contactSaving) return;
+
+  setIsAddContactOpen(false);
+  setAddContactError("");
+}
+
+function handleCountryCodeChange(event) {
+  const digits = normalizeDigits(event.target.value)
+    .replace(/\D/g, "")
+    .slice(0, 4);
+
+  setCountryCode(`+${digits}`);
+}
+
+function handlePhoneNumberChange(event) {
+  setPhoneNumber(
+    normalizeDigits(event.target.value).replace(/[^\d\s-]/g, "")
+  );
+}
+
+function handleAddViaQr() {
+  setAddContactError(
+    language === "english"
+      ? "Adding a contact via QR code is not available yet."
+      : "افزودن مخاطب با کد QR هنوز در دسترس نیست."
+  );
+}
+
+async function handleCreateContact(event) {
+  event.preventDefault();
+
+  setAddContactError("");
+
+  const first = firstName.trim();
+  const last = contactLastName.trim();
+
+  const title = [first, last].filter(Boolean).join(" ");
+
+  const newMobile = buildPhone(countryCode, phoneNumber);
+
+  const phoneKey = getPhoneKey(newMobile);
+
+  if (!first) {
+    setAddContactError(
+      language === "english"
+        ? "Enter the first name."
+        : "نام مخاطب را وارد کن."
+    );
+    return;
+  }
+
+  if (
+    !phoneKey ||
+    phoneKey.length < 7 ||
+    phoneKey.length > 15
+  ) {
+    setAddContactError(
+      language === "english"
+        ? "Enter a valid phone number."
+        : "یک شماره تلفن معتبر وارد کن."
+    );
+    return;
+  }
+
+  if (mobile && phoneKey === getPhoneKey(mobile)) {
+    setAddContactError(
+      language === "english"
+        ? "You cannot add your own number as a contact."
+        : "نمی‌توانی شماره خودت را به‌عنوان مخاطب اضافه کنی."
+    );
+    return;
+  }
+
+  const existingContact = [
+    ...OFFLINE_CONTACTS,
+    ...addedContacts,
+  ].find(
+    (item) => getPhoneKey(item.mobile || item.phone) === phoneKey
+  );
+
+  if (existingContact) {
+    setAddContactError(
+      language === "english"
+        ? "A contact with this phone number already exists."
+        : "مخاطبی با این شماره تلفن از قبل وجود دارد."
+    );
+    return;
+  }
+
+  const contactId = `manual-${phoneKey}`;
+
+  const contact = {
+    id: contactId,
+    _id: contactId,
+    userId: contactId,
+    contactId,
+
+    firstName: first,
+    lastName: last,
+    title,
+
+    username: "",
+
+    phone: newMobile,
+    mobile: newMobile,
+
+    category: "Pv",
+
+    colorClasses: getAvatarColor(phoneKey),
+
+    isManual: true,
+
+    peer: {
+      id: contactId,
+      _id: contactId,
+      firstName: first,
+      lastName: last,
+      username: "",
+      phone: newMobile,
+      mobile: newMobile,
+    },
+  };
+
+  setContactSaving(true);
+
+  try {
+    setAddedContacts((previous) => [
+      contact,
+      ...previous,
+    ]);
+
+    if (syncToPhone) {
+      try {
+        await saveContactToDevice({
+          firstName: first,
+          lastName: last,
+          mobile: newMobile,
+        });
+      } catch (error) {
+        console.error("Failed to sync contact:", error);
+      }
+    }
+
+    setSearch("");
+    setIsAddContactOpen(false);
+  } finally {
+    setContactSaving(false);
+  }
+}
 
   if (loading) {
     return (
@@ -2143,23 +2438,6 @@ const filteredChats = useMemo(() => {
                   </>
                 )}
 
-                <div
-                  onClick={() => setActiveA("new-message")}
-                  className={`fixed z-40 bottom-[120px] ${
-                    language == "english" ? "right-[20px]" : "left-[20px]"
-                  } transition-all duration-400 items-center ${
-                    isScrolled2 ? "opacity-0 translate-y-20" : "opacity-100"
-                  }`}
-                >
-                 <div
-  className="w-[45px] h-[45px] rounded-full text-white flex items-center justify-center shadow-lg"
-  style={{
-    backgroundColor: accentColor,
-  }}
->
-                    <MessageCirclePlus />
-                  </div>
-                </div>
               </div>
 
               {/* Settings */}
@@ -3567,6 +3845,18 @@ const filteredChats = useMemo(() => {
         
       </div>
 
+      {activeCategory2 === 1 && (
+        <FloatingButton
+          language={language}
+          onClick={openAddContact}
+          label={language === "english" ? "New contact" : "مخاطب جدید"}
+          className="bg-[#A66AE8]"
+          delay={150}
+        >
+          <UserPlus size={24} fill="currentColor" />
+        </FloatingButton>
+      )}
+
      
 
       <style jsx global>{`
@@ -3868,6 +4158,304 @@ const filteredChats = useMemo(() => {
           }
         }
 `}</style>
+
+{/* New Contact Sheet */}
+
+<BottomSheet
+  open={isAddContactOpen}
+  onClose={closeAddContact}
+  className={`${back[2]}`}
+  label={language === "english" ? "New Contact" : "مخاطب جدید"}
+  onEntered={() =>
+    firstNameRef.current?.focus({ preventScroll: true })
+  }
+>
+  <form
+    onSubmit={handleCreateContact}
+    dir={language === "english" ? "ltr" : "rtl"}
+    className="px-[16px] pb-[max(16px,env(safe-area-inset-bottom))] pt-[18px]"
+  >
+    <h2
+      className={`
+        mb-[17px]
+        px-[5px]
+        text-[20px]
+        font-semibold
+        leading-[28px]
+        ${isDark ? "text-white" : "text-[#4b2929]"}
+      `}
+    >
+      {language === "english" ? "New Contact" : "مخاطب جدید"}
+    </h2>
+
+    <div className="mb-[18px]">
+      <OutlinedField
+        id="new-contact-first-name"
+        label={
+          language === "english"
+            ? "First name (required)"
+            : "نام (الزامی)"
+        }
+        filled={firstName.length > 0}
+        startFocused
+        palette={contactPalette}
+      >
+        <input
+          ref={firstNameRef}
+          id="new-contact-first-name"
+          autoComplete="given-name"
+          type="text"
+          maxLength={40}
+          value={firstName}
+          onChange={(event) => setFirstName(event.target.value)}
+          className={`
+            h-full
+            w-full
+            bg-transparent
+            px-[16px]
+            text-[16px]
+            ${isDark ? "text-white" : "text-[#4b2929]"}
+            outline-none
+          `}
+        />
+      </OutlinedField>
+    </div>
+
+    <div className="mb-[20px]">
+      <OutlinedField
+        id="new-contact-last-name"
+        label={
+          language === "english"
+            ? "Last name (optional)"
+            : "نام خانوادگی (اختیاری)"
+        }
+        filled={contactLastName.length > 0}
+        palette={contactPalette}
+      >
+        <input
+          id="new-contact-last-name"
+          autoComplete="family-name"
+          type="text"
+          maxLength={40}
+          value={contactLastName}
+          onChange={(event) => setContactLastName(event.target.value)}
+          className={`
+            h-full
+            w-full
+            bg-transparent
+            px-[16px]
+            text-[16px]
+            ${isDark ? "text-white" : "text-[#4b2929]"}
+            outline-none
+          `}
+        />
+      </OutlinedField>
+    </div>
+
+    <OutlinedField
+      id="new-contact-phone"
+      label={
+        language === "english"
+          ? "Phone number"
+          : "شماره تلفن"
+      }
+      filled
+      palette={contactPalette}
+    >
+      <div
+        className="flex h-full w-full items-center"
+        dir="ltr"
+      >
+        <input
+          aria-label="Country code"
+          inputMode="tel"
+          type="tel"
+          value={countryCode}
+          onChange={handleCountryCodeChange}
+          className={`
+            h-full
+            w-[105px]
+            shrink-0
+            bg-transparent
+            text-center
+            text-[16px]
+            ${isDark ? "text-white" : "text-[#4b2929]"}
+            outline-none
+          `}
+        />
+
+        <span className="h-[20px] w-px shrink-0 bg-white/25" />
+
+        <input
+          id="new-contact-phone"
+          autoComplete="tel-national"
+          inputMode="tel"
+          type="tel"
+          maxLength={20}
+          value={phoneNumber}
+          onChange={handlePhoneNumberChange}
+          className={`
+            h-full
+            min-w-0
+            flex-1
+            bg-transparent
+            px-[14px]
+            text-left
+            text-[16px]
+            ${isDark ? "text-white" : "text-[#4b2929]"}
+            outline-none
+          `}
+        />
+      </div>
+    </OutlinedField>
+
+    {/* Sync Contact */}
+
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={syncToPhone}
+      onClick={() =>
+        setSyncToPhone((previous) => !previous)
+      }
+      className={`
+        mt-[6px]
+        flex
+        h-[40px]
+        w-full
+        cursor-pointer
+        items-center
+        gap-[10px]
+        px-[13px]
+        text-start
+      `}
+    >
+      <span
+        className={`
+          flex
+          h-[20px]
+          w-[20px]
+          shrink-0
+          items-center
+          justify-center
+          rounded-full
+          border-[1.5px]
+          text-white
+          transition-colors
+          duration-150
+          ${
+            syncToPhone
+              ? "border-transparent bg-[#A66AE8]"
+              : "border-white/45"
+          }
+        `}
+      >
+        {syncToPhone && (
+          <Check size={13} strokeWidth={3} />
+        )}
+      </span>
+
+      <span
+        className={`text-[16px] ${
+          isDark ? "text-white" : "text-[#4b2929]"
+        }`}
+      >
+        {language === "english"
+          ? "Sync Contact to Phone"
+          : "همگام‌سازی مخاطب با گوشی"}
+      </span>
+    </button>
+
+    <div className="mt-[21px] h-px w-full bg-white/10" />
+
+    {/* Add via QR */}
+
+    <button
+      type="button"
+      onClick={handleAddViaQr}
+      className={`
+        mt-[9px]
+        flex
+        h-[40px]
+        w-full
+        cursor-pointer
+        items-center
+        justify-center
+        gap-[10px]
+        text-[16px]
+        font-medium
+        text-[#A66AE8]
+      `}
+    >
+      <QrCode size={21} />
+
+      <span>
+        {language === "english"
+          ? "Add via QR Code"
+          : "افزودن با کد QR"}
+      </span>
+    </button>
+
+    {addContactError && (
+      <div
+        role="alert"
+        className={`
+          mt-[10px]
+          rounded-xl
+          bg-red-500/10
+          px-[12px]
+          py-[10px]
+          text-[13px]
+          text-gray-400
+        `}
+      >
+        {addContactError}
+      </div>
+    )}
+
+    {/* Submit */}
+
+    <button
+      type="submit"
+      disabled={contactSaving}
+      className={`
+        mt-[17px]
+        flex
+        h-[48px]
+        w-full
+        cursor-pointer
+        items-center
+        justify-center
+        gap-[8px]
+        rounded-full
+        bg-[#A66AE8]
+        text-[16px]
+        font-semibold
+        text-white
+        transition-[opacity,transform]
+        duration-150
+        active:scale-[0.98]
+        disabled:opacity-60
+      `}
+    >
+      {contactSaving ? (
+        <>
+          <span className="h-[16px] w-[16px] animate-spin rounded-full border-2 border-white/30 border-t-white" />
+
+          <span>
+            {language === "english"
+              ? "Checking..."
+              : "در حال بررسی..."}
+          </span>
+        </>
+      ) : language === "english" ? (
+        "Create Contact"
+      ) : (
+        "ایجاد مخاطب"
+      )}
+    </button>
+  </form>
+</BottomSheet>
     </div>
   );
 }
