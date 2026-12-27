@@ -10,7 +10,7 @@ import {
 const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState("red");
+  const [theme, setTheme] = useState("purple");
   const [isDark, setIsDark] = useState(true);
 
   // Background colors
@@ -28,7 +28,9 @@ export function ThemeProvider({ children }) {
   const fore =
     theme === "red"
       ? "bg-[#d63333]"
-      : "bg-[#336fd6]";
+      : theme === "blue"
+        ? "bg-[#336fd6]"
+        : "bg-[#9333ea]";
 
   useEffect(() => {
     const storedTheme = localStorage.getItem(
@@ -41,22 +43,26 @@ export function ThemeProvider({ children }) {
 
     const parsedTheme = Number(storedTheme);
 
-    let nextTheme = "red";
+    let nextTheme = "purple";
     let nextIsDark = true;
 
     if (
       storedTheme !== null &&
       Number.isInteger(parsedTheme) &&
       parsedTheme >= 1 &&
-      parsedTheme <= 4
+      parsedTheme <= 6
     ) {
       nextTheme =
         parsedTheme === 1 || parsedTheme === 3
           ? "blue"
-          : "red";
+          : parsedTheme === 5 || parsedTheme === 6
+            ? "purple"
+            : "red";
 
       nextIsDark =
-        parsedTheme === 1 || parsedTheme === 2;
+        parsedTheme === 1 ||
+        parsedTheme === 2 ||
+        parsedTheme === 5;
     }
 
     if (storedDayMode !== null) {

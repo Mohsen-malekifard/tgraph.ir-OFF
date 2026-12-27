@@ -33,12 +33,10 @@ import {
   Pin,
   PinOff,
   CheckCheck,
-} from "lucide-react";
-
-import {
   Check,
   QrCode,
 } from "lucide-react";
+
 
 import {
   BottomSheet,
