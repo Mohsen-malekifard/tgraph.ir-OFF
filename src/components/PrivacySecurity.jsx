@@ -51,14 +51,19 @@ export default function PrivacySecurity({
 
   const isEnglish = language === "english";
   const isBlueTheme = theme === "blue";
+  const isPurpleTheme = theme === "purple";
 
   const accentTextClass = isBlueTheme
     ? isDark
       ? "text-[#91a8ef]"
       : "text-[#1278e6]"
-    : isDark
-      ? "text-[#f08080]"
-      : "text-[#d93636]";
+    : isPurpleTheme
+      ? isDark
+        ? "text-[#c084fc]"
+        : "text-[#7e22ce]"
+      : isDark
+        ? "text-[#f08080]"
+        : "text-[#d93636]";
 
   const mainTextClass = isDark ? "text-white" : "text-[#252525]";
   const grayTextClass = isDark ? "text-gray-500" : "text-gray-700";
@@ -71,13 +76,18 @@ export default function PrivacySecurity({
   const pageBackgroundColor = back[1];
   const panelBackgroundColor = back[2];
   const menuTextClass = isDark ? "text-white" : "text-[#252525]";
+
   const accentColor = isBlueTheme
     ? isDark
       ? "#91a8ef"
       : "#1278e6"
-    : isDark
-      ? "#f08080"
-      : "#d93636";
+    : isPurpleTheme
+      ? isDark
+        ? "#c084fc"
+        : "#9333ea"
+      : isDark
+        ? "#f08080"
+        : "#d93636";
 
   useEffect(() => {
     try {
@@ -206,6 +216,7 @@ export default function PrivacySecurity({
       `}
     >
       {/* Menu */}
+
       <div
         className={`${panelBackgroundColor} fixed ${
           isEnglish
@@ -230,6 +241,7 @@ export default function PrivacySecurity({
       </div>
 
       {/* Header */}
+
       <div
         className={`fixed ${isB ? "w-3/3 min-md:w-2/3" : "w-3/3"} h-[110px] z-[40] flex items-center justify-between px-[15px] ${mainTextClass}`}
       >
@@ -268,55 +280,54 @@ export default function PrivacySecurity({
           } to-transparent ${isScrolled ? "opacity-100" : "opacity-0"}`}
         />
 
-        
-          <div
-            onClick={() => {setDes(null); setIsS(false)}}
-            className={`
-              w-[50px]
-              h-[50px]
-              rounded-full
-              ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
-              z-[50]
-              top-[14px]
-              left-[15px]
-              absolute
-              border-y
-              border-white/6
-              flex
-              items-center
-              justify-center shadow-lg
-            `}
-          >
-            <X size={22.5}/>
-          </div>
+        <div
+          onClick={() => {setDes(null); setIsS(false)}}
+          className={`
+            w-[50px]
+            h-[50px]
+            rounded-full
+            ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
+            z-[50]
+            top-[14px]
+            left-[15px]
+            absolute
+            border-y
+            border-white/6
+            flex
+            items-center
+            justify-center shadow-lg
+          `}
+        >
+          <X size={22.5}/>
+        </div>
 
         <span className="relative mx-auto -mt-[41px] text-[17px] font-bold">
           {isEnglish ? "Privacy & Security" : "حریم خصوصی و امنیت"}
         </span>
 
         <div
-            onClick={() => {setDes(null); setIsS(false)}}
-            className={`
-              ${(2*2==4) && "scale-100 opacity-100"}
-              transition-all
-              duration-250 scale-0 opacity-0
-              w-[50px]
-              h-[50px]
-              rounded-full
-              ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
-              z-[50]
-              top-[14px]
-              right-[15px]
-              absolute
-              border-y
-              border-white/6
-              flex
-              items-center
-              justify-center shadow-lg
-            `}
-          >
-            <CheckIcon size={22.5}/>
-          </div>
+          onClick={() => {setDes(null); setIsS(false)}}
+          className={`
+            ${(2*2==4) && "scale-100 opacity-100"}
+            transition-all
+            duration-250 scale-0 opacity-0
+            w-[50px]
+            h-[50px]
+            rounded-full
+            ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
+            z-[50]
+            top-[14px]
+            right-[15px]
+            absolute
+            border-y
+            border-white/6
+            flex
+            items-center
+            justify-center shadow-lg
+          `}
+        >
+          <CheckIcon size={22.5}/>
+        </div>
       </div>
 
       <div
@@ -327,6 +338,7 @@ export default function PrivacySecurity({
       />
 
       {/* Settings Content */}
+
       <div className="mt-[80px] px-[15px] pb-[20px]">
         <div
           className={`${panelBackgroundColor} max-w-full rounded-2xl px-[20px] py-[15px] transition-colors duration-200 border-y border-white/6 shadow-lg`}

@@ -3158,7 +3158,7 @@ async function handleCreateContact(event) {
         </span>
       </div>
 
-      <div
+      <div onClick={()=>setActiveA("test")}
         className={`
           flex items-center
           gap-[19px]

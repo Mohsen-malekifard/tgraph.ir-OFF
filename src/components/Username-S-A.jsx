@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -14,7 +13,7 @@ export default function Username_S_A({
   language,
   isActive,
 }) {
-  const {setActiveA} = useA();
+  const { setActiveA } = useA();
   const { userName } = useData();
   const { back } = useTheme();
 
@@ -62,13 +61,20 @@ export default function Username_S_A({
   const pageBackgroundColor = back[1];
   const panelBackgroundColor = back[2];
 
-  const accentTextClass = theme === "blue"
+  const isBlueTheme = theme === "blue";
+  const isPurpleTheme = theme === "purple";
+
+  const accentTextClass = isBlueTheme
     ? isDark
       ? "text-[#91a8ef]"
       : "text-[#1278e6]"
-    : isDark
-      ? "text-[#f08080]"
-      : "text-[#d93636]";
+    : isPurpleTheme
+      ? isDark
+        ? "text-[#c084fc]"
+        : "text-[#7e22ce]"
+      : isDark
+        ? "text-[#f08080]"
+        : "text-[#d93636]";
 
   /*
   |--------------------------------------------------------------------------
@@ -120,14 +126,14 @@ export default function Username_S_A({
   }, [initialUserName]);
 
   useEffect(() => {
-  if (!isActive) return;
+    if (!isActive) return;
 
-  const timer = setTimeout(() => {
-    inputRef.current?.focus({ preventScroll: true });
-  }, 330);
+    const timer = setTimeout(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    }, 330);
 
-  return () => clearTimeout(timer);
-}, [isActive]);
+    return () => clearTimeout(timer);
+  }, [isActive]);
 
   /*
   |--------------------------------------------------------------------------
@@ -175,7 +181,7 @@ export default function Username_S_A({
         scrollbar-none
         pb-[200px]
         overscroll-contain
-  
+
       `}
       style={{
         transform: isVisible

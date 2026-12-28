@@ -67,46 +67,67 @@ export default function Settings({
   const isB = false;
 
   const isBlueTheme = theme === "blue";
+  const isPurpleTheme = theme === "purple";
 
   const accentColor = isBlueTheme
     ? isDark
       ? "#91a8ef"
       : "#1278e6"
-    : isDark
-      ? "#f08080"
-      : "#e04444";
+    : isPurpleTheme
+      ? isDark
+        ? "#c084fc"
+        : "#9333ea"
+      : isDark
+        ? "#f08080"
+        : "#e04444";
 
   const accentTextClass = isBlueTheme
     ? isDark
       ? "text-[#91a8ef]"
       : "text-[#1278e6]"
-    : isDark
-      ? "text-[#f08080]"
-      : "text-[#d93636]";
+    : isPurpleTheme
+      ? isDark
+        ? "text-[#c084fc]"
+        : "text-[#7e22ce]"
+      : isDark
+        ? "text-[#f08080]"
+        : "text-[#d93636]";
 
   const panelBackgroundClass = isBlueTheme
     ? isDark
       ? "bg-[#282C3F]"
       : "bg-[#dceaff]"
-    : isDark
-      ? "bg-[#252525]"
-      : "bg-[#ffe0e0]";
+    : isPurpleTheme
+      ? isDark
+        ? "bg-[#30263b]"
+        : "bg-[#f3e8ff]"
+      : isDark
+        ? "bg-[#252525]"
+        : "bg-[#ffe0e0]";
 
   const menuBackgroundClass = isBlueTheme
     ? isDark
       ? "bg-[#282C3F]"
       : "bg-[#e4eeff]"
-    : isDark
-      ? "bg-[#252525]"
-      : "bg-[#ffe8e8]";
+    : isPurpleTheme
+      ? isDark
+        ? "bg-[#30263b]"
+        : "bg-[#f3e8ff]"
+      : isDark
+        ? "bg-[#252525]"
+        : "bg-[#ffe8e8]";
 
   const headerScrolledClass = isBlueTheme
     ? isDark
       ? "bg-[#31364d]"
       : "bg-[#dceaff]"
-    : isDark
-      ? "bg-[#302727]"
-      : "bg-[#ffe0e0]";
+    : isPurpleTheme
+      ? isDark
+        ? "bg-[#30263b]"
+        : "bg-[#f3e8ff]"
+      : isDark
+        ? "bg-[#302727]"
+        : "bg-[#ffe0e0]";
 
   const headerInitialClass = "bg-transparent";
 
@@ -122,7 +143,9 @@ export default function Settings({
     ? "text-gray-400"
     : isBlueTheme
       ? "text-[#64748b]"
-      : "text-[#936565]";
+      : isPurpleTheme
+        ? "text-[#80638f]"
+        : "text-[#936565]";
 
   const headerTextClass = textPrimaryClass;
 
@@ -190,7 +213,7 @@ export default function Settings({
 
         {des == "account" && (
           <Account
-          des={des}
+            des={des}
             setDes={setDes}
             theme={theme}
             setIsOpen2={setIsOpen2}
@@ -201,8 +224,6 @@ export default function Settings({
             setActiveB={setActiveB}
           />
         )}
-
-       
 
         {des == "privacy-security" && (
           <PrivacySecurity
@@ -218,8 +239,8 @@ export default function Settings({
         )}
 
         {des == "notifications" && (
-  <Notification
-    setDes={setDes}
+          <Notification
+            setDes={setDes}
             theme={theme}
             setIsOpen2={setIsOpen2}
             setTheme={setTheme}
@@ -227,12 +248,12 @@ export default function Settings({
             setIsDark={setIsDark}
             language={language}
             setActiveB={setActiveB}
-  />
-)}
+          />
+        )}
 
-{des == "chat-folders" && (
-  <ChatFolders
-    setDes={setDes}
+        {des == "chat-folders" && (
+          <ChatFolders
+            setDes={setDes}
             theme={theme}
             setIsOpen2={setIsOpen2}
             setTheme={setTheme}
@@ -240,8 +261,8 @@ export default function Settings({
             setIsDark={setIsDark}
             language={language}
             setActiveB={setActiveB}
-  />
-)}
+          />
+        )}
 
       </div>
 
@@ -350,7 +371,7 @@ export default function Settings({
           {/* Back Button */}
 
           <div
-          onClick={()=>setActiveB(null)}
+            onClick={() => setActiveB(null)}
             className={`
               w-[50px]
               h-[50px]
@@ -365,9 +386,10 @@ export default function Settings({
               flex
               items-center
               justify-center shadow-lg
-              
             `}
-          ><X size={22.5}/></div>
+          >
+            <X size={22.5}/>
+          </div>
 
           {/* Header Title */}
 
@@ -417,7 +439,7 @@ export default function Settings({
           >
             {!isOpen2 && (
               <span
-                onClick={()=>setDes("account")}
+                onClick={() => setDes("account")}
                 className={`
                   transition-opacity
                   duration-100
@@ -818,7 +840,7 @@ export default function Settings({
             {/* Chat Folders */}
 
             <div
-            onClick={()=>setDes("chat-folders")}
+              onClick={() => setDes("chat-folders")}
               className={`
                 flex
                 ${

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -60,13 +59,20 @@ export default function Username({
   const pageBackgroundColor = back[1];
   const panelBackgroundColor = back[2];
 
-  const accentTextClass = theme === "blue"
+  const isBlueTheme = theme === "blue";
+  const isPurpleTheme = theme === "purple";
+
+  const accentTextClass = isBlueTheme
     ? isDark
       ? "text-[#91a8ef]"
       : "text-[#1278e6]"
-    : isDark
-      ? "text-[#f08080]"
-      : "text-[#d93636]";
+    : isPurpleTheme
+      ? isDark
+        ? "text-[#c084fc]"
+        : "text-[#7e22ce]"
+      : isDark
+        ? "text-[#f08080]"
+        : "text-[#d93636]";
 
   /*
   |--------------------------------------------------------------------------
@@ -118,14 +124,14 @@ export default function Username({
   }, [initialUserName]);
 
   useEffect(() => {
-  if (!isActive) return;
+    if (!isActive) return;
 
-  const timer = setTimeout(() => {
-    inputRef.current?.focus({ preventScroll: true });
-  }, 330);
+    const timer = setTimeout(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    }, 330);
 
-  return () => clearTimeout(timer);
-}, [isActive]);
+    return () => clearTimeout(timer);
+  }, [isActive]);
 
   /*
   |--------------------------------------------------------------------------
@@ -340,7 +346,6 @@ export default function Username({
             maxLength={20}
             type="text"
             dir="ltr"
-            
             autoComplete="off"
             spellCheck={false}
             value={newUserName}

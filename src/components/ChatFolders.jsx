@@ -289,22 +289,31 @@ export default function ChatFolders({
 
   const isEnglish = language === "english";
   const isBlueTheme = theme === "blue";
+  const isPurpleTheme = theme === "purple";
 
   const accentColor = isBlueTheme
     ? isDark
       ? "#91a8ef"
       : "#1278e6"
-    : isDark
-      ? "#f08080"
-      : "#d93636";
+    : isPurpleTheme
+      ? isDark
+        ? "#c084fc"
+        : "#9333ea"
+      : isDark
+        ? "#f08080"
+        : "#d93636";
 
   const accentTextClass = isBlueTheme
     ? isDark
       ? "text-[#91a8ef]"
       : "text-[#1278e6]"
-    : isDark
-      ? "text-[#f08080]"
-      : "text-[#d93636]";
+    : isPurpleTheme
+      ? isDark
+        ? "text-[#c084fc]"
+        : "text-[#7e22ce]"
+      : isDark
+        ? "text-[#f08080]"
+        : "text-[#d93636]";
 
   const mainTextClass = isDark
     ? "text-white"
@@ -1991,7 +2000,7 @@ export default function ChatFolders({
         >
           <X
             size={22.5}
-          
+
           />
         </button>
 
@@ -2001,80 +2010,67 @@ export default function ChatFolders({
             : "پوشه‌های چت"}
         </span>
 
-        
+        <div
+          className={`
+            ${
+              isMenuOpen
+                ? `pl-[12.5px] pr-[20px] py-[15px] rounded-2xl ${
+                    isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
+                  }`
+                : `rounded-3xl ${
+                    isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
+                  }`
+            }
+            transition-all
+            duration-300 overflow-hidden
+            ease-[cubic-bezier(0.16,1,0.3,1)]
+            z-[100]
+            top-[14px]
+            right-[15px]
+            fixed
+            border-y border-white/6
+            flex
+            items-center
+            justify-between shadow-lg
+            px-[13.5px] ${isMenuOpen ? "w-[260px] h-auto" : "w-[50px] h-[50px]"}
+          `}
 
+        >
+          {!isMenuOpen && (
+            <span
+              onClick={() => setIsMenuOpen(true)}
+              className={`
+                transition-all
+                duration-300
+                cursor-pointer
+                ${isMenuOpen ? "opacity-0" : "opacity-100"}
+              `}
+            >
+              <EllipsisVertical size={22} />
+            </span>
+          )}
 
+          <div className={`overflow-hidden text-nowrap flex flex-col gap-[27px] font-normal text-[17px] ml-[7px] transition-all duration-750 w-full ${isMenuOpen ? "opacity-100" : "opacity-0"}`}>
 
+            <div
+              onClick={startNewFolder}
+              className={`
+                flex items-center
+                gap-[19px]
 
-         <div
-  className={`
-    ${
-      isMenuOpen
-        ? `pl-[12.5px] pr-[20px] py-[15px] rounded-2xl ${
-            isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
-          }`
-        : `rounded-3xl ${
-            isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"
-          }`
-    }
-    transition-all
-    duration-300 overflow-hidden
-    ease-[cubic-bezier(0.16,1,0.3,1)]
-    z-[100]
-    top-[14px]
-    right-[15px]
-    fixed
-    border-y border-white/6
-    flex
-    items-center
-    justify-between shadow-lg
-    px-[13.5px] ${isMenuOpen ? "w-[260px] h-auto" : "w-[50px] h-[50px]"}
-  `}
-  
->
-  {!isMenuOpen && (
-    <span
-      onClick={() => setIsMenuOpen(true)}
-      className={`
-        transition-all
-        duration-300
-        cursor-pointer
-        ${isMenuOpen ? "opacity-0" : "opacity-100"}
-      `}
-    >
-      <EllipsisVertical size={22} />
-    </span>
-  )}
+                w-full
 
-  
-    <div className={`overflow-hidden text-nowrap flex flex-col gap-[27px] font-normal text-[17px] ml-[7px] transition-all duration-750 w-full ${isMenuOpen ? "opacity-100" : "opacity-0"}`}>
+              `}
+            >
+              <FolderPlus size={22.5} />
 
-      <div
-      onClick={startNewFolder}
-        className={`
-          flex items-center
-          gap-[19px]
-        
-          w-full
-      
-        `}
-      >
-        <FolderPlus size={22.5} />
+              <span className="tracking-wide">
+                ساخت پوشه جدید
+              </span>
+            </div>
 
-        <span className="tracking-wide">
-          ساخت پوشه جدید
-        </span>
-      </div>
-
-      
-
-      
-
-      
-
-    </div>
-  
-</div>
+          </div>
+        </div>
       </header>
 
       {/* Main page scroll content */}

@@ -14,6 +14,7 @@ import NewMessage from "./NewMessage";
 import NewGroup from "./NewGroup";
 import NewGroup_T_A from "./NewGroup-T-A";
 import ChatSettings from "./ChatSettings-S-A";
+import Language from "./Language";
 
 export default function PanelsA() {
   const { activeA, setActiveA, isS, setIsS, des, setDes } = useA();
@@ -162,7 +163,7 @@ export default function PanelsA() {
             )}
 
             {activeA === "test" && (
-              <NewGroup
+              <Language
               setActiveA={setActiveA}
               language={language}
               theme={theme}
