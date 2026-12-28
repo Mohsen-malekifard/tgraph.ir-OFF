@@ -20,11 +20,13 @@ import {
   RadioTower,
   Bot,
   X,
+  FolderPlus,
 } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
-import { FolderPlus } from "lucide-react";
 
 const STORAGE_KEY = "telegraph_chat_folders_v1";
+const FOLDERS_UPDATED_EVENT = "telegraph:chat-folders-updated";
+
 const EMPTY_ARRAY = [];
 const MAX_FOLDER_NAME_LENGTH = 12;
 const MAX_SELECTED_CHATS = 100;
@@ -101,6 +103,8 @@ function getChatType(chat) {
       chat?.kind ||
       chat?.chatType ||
       chat?.category ||
+      chat?.conversation?.type ||
+      chat?.conversation?.category ||
       peer?.type ||
       ""
   ).toLowerCase();
@@ -152,6 +156,9 @@ function normalizeChat(chat, index) {
     {};
 
   const idValue =
+    chat?.conversationId ??
+    chat?.conversation?._id ??
+    chat?.conversation?.id ??
     chat?.chatId ??
     chat?._id ??
     chat?.id ??
@@ -407,6 +414,7 @@ export default function ChatFolders({
     }
   }, []);
 
+  // ذخیره و اطلاع‌رسانی فوری تغییرات پوشه‌ها به page.jsx
   useEffect(() => {
     if (!isFoldersLoaded) return;
 
@@ -418,6 +426,12 @@ export default function ChatFolders({
     } catch {
       // Storage restrictions must not break the folders screen.
     }
+
+    window.dispatchEvent(
+      new CustomEvent(FOLDERS_UPDATED_EVENT, {
+        detail: folders,
+      })
+    );
   }, [folders, isFoldersLoaded]);
 
   const handleMainScroll = (event) => {
@@ -1976,7 +1990,7 @@ export default function ChatFolders({
 
         <button
           type="button"
-          onClick={()=>setDes(null)}
+          onClick={() => setDes(null)}
           aria-label={
             isEnglish
               ? "Back"
@@ -1998,10 +2012,7 @@ export default function ChatFolders({
               justify-center shadow-lg
             `}
         >
-          <X
-            size={22.5}
-
-          />
+          <X size={22.5} />
         </button>
 
         <span className="relative mx-auto -mt-[41px] max-w-[calc(100%-145px)] truncate text-center text-[17px] font-bold">
@@ -2022,7 +2033,8 @@ export default function ChatFolders({
                   }`
             }
             transition-all
-            duration-300 overflow-hidden
+            duration-300
+            overflow-hidden
             ease-[cubic-bezier(0.16,1,0.3,1)]
             z-[100]
             top-[14px]
@@ -2034,7 +2046,6 @@ export default function ChatFolders({
             justify-between shadow-lg
             px-[13.5px] ${isMenuOpen ? "w-[260px] h-auto" : "w-[50px] h-[50px]"}
           `}
-
         >
           {!isMenuOpen && (
             <span
@@ -2051,16 +2062,13 @@ export default function ChatFolders({
           )}
 
           <div className={`overflow-hidden text-nowrap flex flex-col gap-[27px] font-normal text-[17px] ml-[7px] transition-all duration-750 w-full ${isMenuOpen ? "opacity-100" : "opacity-0"}`}>
-
             <div
               onClick={startNewFolder}
-              className={`
+              className="
                 flex items-center
                 gap-[19px]
-
                 w-full
-
-              `}
+              "
             >
               <FolderPlus size={22.5} />
 
@@ -2068,7 +2076,6 @@ export default function ChatFolders({
                 ساخت پوشه جدید
               </span>
             </div>
-
           </div>
         </div>
       </header>
@@ -2124,13 +2131,7 @@ export default function ChatFolders({
         <div
           className={`relative h-screen w-full overflow-hidden ${pageBackgroundColor}`}
         >
-          {/*
-            Editor content
-
-            وقتی پنل بسته است، محتوا سمت راست قرار دارد.
-            هنگام ورود از راست به مرکز می‌آید.
-            هنگام رفتن به picker به سمت چپ می‌رود.
-          */}
+          {/* Editor content */}
           <div
             onTransitionEnd={handlePanelTransitionEnd}
             aria-hidden={!isPanelOpen || view !== "editor"}
@@ -2164,12 +2165,7 @@ export default function ChatFolders({
             </div>
           </div>
 
-          {/*
-            Picker content
-
-            فقط این صفحه هنگام ورود از راست به مرکز می‌آید
-            و هنگام بازگشت به editor دوباره به راست می‌رود.
-          */}
+          {/* Picker content */}
           <div
             onTransitionEnd={handlePanelTransitionEnd}
             aria-hidden={!isPanelOpen || view !== "picker"}
@@ -2257,13 +2253,7 @@ export default function ChatFolders({
             </div>
           </div>
 
-          {/*
-            Fixed shared header
-
-            این هدر sibling صفحات متحرک است.
-            والد آن transform ندارد و خود هدر نیز translateX نمی‌گیرد.
-            فقط عنوان‌ها و دکمه‌ها با opacity و scale تغییر می‌کنند.
-          */}
+          {/* Fixed shared header */}
           {renderPanelHeader()}
         </div>
       </div>

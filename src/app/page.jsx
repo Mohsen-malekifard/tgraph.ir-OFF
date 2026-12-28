@@ -314,17 +314,85 @@ const Search = createLucideIcon("search", [
   ["circle", { cx: "10.647", cy: "12", r: "6", key: "poptbx" }],
 ]);
 
-const categories = [
-  "همه",
-  "برنامک",
-  "شخصی",
-  "کانال",
-  "گروه",
-  "مدیر",
-  "نخوانده",
-  "منتخب",
-  "رسانه محور",
-];
+const CHAT_FOLDERS_STORAGE_KEY = "telegraph_chat_folders_v1";
+const CHAT_FOLDERS_UPDATED_EVENT = "telegraph:chat-folders-updated";
+
+function parseChatFolders(value) {
+  try {
+    const parsed =
+      typeof value === "string" ? JSON.parse(value) : value;
+
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed
+      .filter(
+        (folder) =>
+          folder &&
+          typeof folder === "object" &&
+          !Array.isArray(folder) &&
+          folder.id &&
+          String(folder.name || "").trim()
+      )
+      .map((folder) => ({
+        ...folder,
+        id: String(folder.id),
+        name: String(folder.name),
+      }));
+  } catch {
+    return [];
+  }
+}
+
+function getFolderChatType(item) {
+  const peer = item?.peer || item?.user || {};
+  const rawType = String(
+    item?.type ||
+      item?.conversation?.type ||
+      item?.kind ||
+      item?.category ||
+      ""
+  ).toLowerCase();
+
+  if (rawType.includes("noncontact")) return "nonContacts";
+  if (
+    rawType === "group" ||
+    rawType.includes("supergroup")
+  ) {
+    return "groups";
+  }
+  if (rawType.includes("channel")) return "channels";
+  if (item?.isBot || peer?.isBot || rawType.includes("bot")) {
+    return "bots";
+  }
+
+  const contactFlag =
+    item?.isContact ??
+    peer?.isContact ??
+    item?.savedContact ??
+    peer?.savedContact;
+
+  return contactFlag === false ? "nonContacts" : "contacts";
+}
+
+function getFolderChatIds(item) {
+  const conversation = item?.conversation || {};
+  const peer = item?.peer || {};
+
+  return [
+    item?.conversationId,
+    item?.chatId,
+    item?._id,
+    item?.id,
+    conversation?._id,
+    conversation?.id,
+    peer?._id,
+    peer?.id,
+    peer?.userId,
+    item?.userId,
+  ]
+    .filter((id) => id !== undefined && id !== null && id !== "")
+    .map(String);
+}
 
 // تنظیمات انیمیشن انتقال بین صفحات پایین (چت‌ها / مخاطبین / تنظیمات / پروفایل)
 const PAGE_TRANSITION = {
@@ -661,7 +729,29 @@ const mutedTabTextClass = isDark
   const [isOpen8, setIsOpen8] = useState(false);
 
   const [activeCategory, setActiveCategory] = useState(0);
+  const [activeFolderId, setActiveFolderId] = useState(null);
+  const [chatFolders, setChatFolders] = useState([]);
   const [activeCategory2, setActiveCategory2] = useState(0);
+
+  const chatCategories = useMemo(
+    () => [
+      {
+        id: "all-chats",
+        title: "همه",
+        folderId: null,
+        color: null,
+      },
+      ...chatFolders.map((folder) => ({
+        id: `folder-${folder.id}`,
+        title: folder.emoji
+          ? `${folder.name} ${folder.emoji}`
+          : folder.name,
+        folderId: String(folder.id),
+        color: folder.color,
+      })),
+    ],
+    [chatFolders]
+  );
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [isScrolled2, setIsScrolled2] = useState(false);
@@ -807,6 +897,64 @@ const headerIconClass = isDark
     setContactsError("");
     setContactsLoading(false);
   }, []);
+
+  useEffect(() => {
+    const syncFolders = (value) => {
+      setChatFolders(parseChatFolders(value));
+    };
+
+    const handleFolderUpdate = (event) => {
+      syncFolders(event.detail);
+    };
+
+    const handleStorageUpdate = (event) => {
+      if (event.key === CHAT_FOLDERS_STORAGE_KEY) {
+        syncFolders(event.newValue || "[]");
+      }
+    };
+
+    try {
+      syncFolders(
+        localStorage.getItem(CHAT_FOLDERS_STORAGE_KEY) || "[]"
+      );
+    } catch {
+      syncFolders([]);
+    }
+
+    window.addEventListener(
+      CHAT_FOLDERS_UPDATED_EVENT,
+      handleFolderUpdate
+    );
+    window.addEventListener("storage", handleStorageUpdate);
+
+    return () => {
+      window.removeEventListener(
+        CHAT_FOLDERS_UPDATED_EVENT,
+        handleFolderUpdate
+      );
+      window.removeEventListener("storage", handleStorageUpdate);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!activeFolderId) return;
+
+    const folderIndex = chatFolders.findIndex(
+      (folder) => String(folder.id) === activeFolderId
+    );
+
+    if (folderIndex === -1) {
+      setActiveFolderId(null);
+      setActiveCategory(0);
+      return;
+    }
+
+    const nextCategory = folderIndex + 1;
+
+    setActiveCategory((current) =>
+      current === nextCategory ? current : nextCategory
+    );
+  }, [chatFolders, activeFolderId]);
 
   // Search is performed only against the local demo contacts.
   useEffect(() => {
@@ -1032,12 +1180,9 @@ const chatListBackgroundColor = isDark ? "bg-[#202020]" : "bg-[#fff]";
         return;
       }
 
-      const tabRect = activeTab.getBoundingClientRect();
-      const containerRect = container.getBoundingClientRect();
-
       setIndicator({
-        left: tabRect.left - containerRect.left,
-        width: tabRect.width,
+        left: activeTab.offsetLeft,
+        width: activeTab.offsetWidth,
       });
     };
 
@@ -1048,7 +1193,7 @@ const chatListBackgroundColor = isDark ? "bg-[#202020]" : "bg-[#fff]";
     return () => {
       window.removeEventListener("resize", updateIndicator);
     };
-  }, [activeCategory]);
+  }, [activeCategory, chatCategories]);
 
   useEffect(() => {
     const updateIndicator = () => {
@@ -1178,57 +1323,58 @@ const filteredChats = useMemo(() => {
       : !item.isArchived
   );
 
-  switch (activeCategory) {
-    case 0:
-      return source;
-
-    case 1:
-      return [];
-
-    case 2:
-      return source.filter(
-        (item) => item.category === "Pv"
-      );
-
-    case 3:
-      return source.filter(
-        (item) => item.category === "Channel"
-      );
-
-    case 4:
-      return source.filter(
-        (item) => item.category === "Group"
-      );
-
-    case 5:
-      return source.filter(
-        (item) =>
-          item.role === "owner" ||
-          item.role === "admin"
-      );
-
-    case 6:
-      return source.filter(
-        (item) => item.unreadCount > 0
-      );
-
-    case 7:
-      return source.filter(
-        (item) => item.isPinned
-      );
-
-    case 8:
-      return source.filter(
-        (item) =>
-          item.lastMessage?.type &&
-          item.lastMessage.type !== "text"
-      );
-
-    default:
-      return source;
+  if (!activeFolderId) {
+    return source;
   }
+
+  const folder = chatFolders.find(
+    (item) => String(item.id) === String(activeFolderId)
+  );
+
+  if (!folder) {
+    return source;
+  }
+
+  const includedTypes = Array.isArray(folder.includedTypes)
+    ? folder.includedTypes
+    : [];
+  const excludedTypes = Array.isArray(folder.excludedTypes)
+    ? folder.excludedTypes
+    : [];
+  const includedChats = new Set(
+    Array.isArray(folder.includedChats)
+      ? folder.includedChats.map(String)
+      : []
+  );
+  const excludedChats = new Set(
+    Array.isArray(folder.excludedChats)
+      ? folder.excludedChats.map(String)
+      : []
+  );
+
+  const hasInclusionRules =
+    includedTypes.length > 0 || includedChats.size > 0;
+
+  return source.filter((item) => {
+    const chatType = getFolderChatType(item);
+    const chatIds = getFolderChatIds(item);
+
+    const matchesIncluded =
+      includedTypes.includes(chatType) ||
+      chatIds.some((id) => includedChats.has(id));
+
+    const matchesExcluded =
+      excludedTypes.includes(chatType) ||
+      chatIds.some((id) => excludedChats.has(id));
+
+    return (
+      (!hasInclusionRules || matchesIncluded) &&
+      !matchesExcluded
+    );
+  });
 }, [
-  activeCategory,
+  activeFolderId,
+  chatFolders,
   chatListItems,
   showArchived,
 ]);
@@ -3754,14 +3900,17 @@ async function handleCreateContact(event) {
                 }}
               />
 
-              {categories.map((category, index) => (
+              {chatCategories.map((category, index) => (
                 <button
-                  key={index}
+                  key={category.id}
                   ref={(el) => {
                     tabsRef.current[index] = el;
                   }}
                   type="button"
-                  onClick={() => setActiveCategory(index)}
+                  onClick={() => {
+                    setActiveFolderId(category.folderId);
+                    setActiveCategory(index);
+                  }}
                   className={`
                     relative z-10
                     h-[34px]
@@ -3783,7 +3932,17 @@ async function handleCreateContact(event) {
                     }
                   `}
                 >
-                  {category}
+                  <span className="flex items-center gap-[6px]">
+                    {category.folderId && (
+                      <span
+                        className="h-[7px] w-[7px] shrink-0 rounded-full"
+                        style={{
+                          backgroundColor: category.color || accentColor,
+                        }}
+                      />
+                    )}
+                    {category.title}
+                  </span>
                 </button>
               ))}
             </div>
@@ -4202,7 +4361,7 @@ async function handleCreateContact(event) {
 <BottomSheet
   open={isAddContactOpen}
   onClose={closeAddContact}
-  className={`${back[2]}`}
+  className={`${back[2]} !max-w-none md:!left-1/2 md:!right-auto md:!-ml-[240px] md:!w-[480px]`}
   label={language === "english" ? "New Contact" : "مخاطب جدید"}
   onEntered={() =>
     firstNameRef.current?.focus({ preventScroll: true })
