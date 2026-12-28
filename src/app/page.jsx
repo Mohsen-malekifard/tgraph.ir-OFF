@@ -649,7 +649,7 @@ function OutlinedField({
         ${
           focused
             ? `${palette.accentText} ${palette.accentBorder} shadow-[inset_0_0_0_1px_currentColor]`
-            : `border-white/15 ${palette.mutedText}`
+            : `${palette.fieldBorder} ${palette.mutedText}`
         }
       `}
     >
@@ -813,10 +813,73 @@ const [contactSaving, setContactSaving] = useState(false);
 // مخاطبین ساخته‌شده در نسخه آفلاین Home
 const [addedContacts, setAddedContacts] = useState([]);
 
+const isPurpleContactTheme = theme === "purple";
+
+const contactAccentTextClass = isBlueTheme
+  ? isDark
+    ? "text-[#91a8ef]"
+    : "text-[#1278e6]"
+  : isPurpleContactTheme
+    ? isDark
+      ? "text-[#c084fc]"
+      : "text-[#7e22ce]"
+    : isDark
+      ? "text-[#f08080]"
+      : "text-[#d93636]";
+
+const contactAccentBorderClass = isBlueTheme
+  ? isDark
+    ? "border-[#91a8ef]"
+    : "border-[#1278e6]"
+  : isPurpleContactTheme
+    ? isDark
+      ? "border-[#c084fc]"
+      : "border-[#7e22ce]"
+    : isDark
+      ? "border-[#f08080]"
+      : "border-[#d93636]";
+
+const contactAccentFillClass = isBlueTheme
+  ? isDark
+    ? "bg-[#91a8ef]"
+    : "bg-[#1278e6]"
+  : isPurpleContactTheme
+    ? isDark
+      ? "bg-[#c084fc]"
+      : "bg-[#7e22ce]"
+    : isDark
+      ? "bg-[#f08080]"
+      : "bg-[#d93636]";
+
+const contactMainTextClass = isDark
+  ? "text-white"
+  : "text-[#252525]";
+
+const contactMutedTextClass = isDark
+  ? "text-gray-500"
+  : "text-gray-700";
+
+const contactFieldBorderClass = isDark
+  ? "border-white/15"
+  : "border-[#252525]/20";
+
+const contactDividerClass = isBlueTheme
+  ? isDark
+    ? "bg-[#303346]"
+    : "bg-[#b8cfee]"
+  : isPurpleContactTheme
+    ? isDark
+      ? "bg-[#403447]"
+      : "bg-[#e4d3f2]"
+    : isDark
+      ? "bg-[#3a3030]"
+      : "bg-[#efbcbc]";
+
 const contactPalette = {
-  accentText: "text-[#A66AE8]",
-  accentBorder: "border-[#A66AE8]",
-  mutedText: isDark ? "text-gray-400" : "text-[#88838D]",
+  accentText: contactAccentTextClass,
+  accentBorder: contactAccentBorderClass,
+  mutedText: contactMutedTextClass,
+  fieldBorder: contactFieldBorderClass,
   sheet: back[2],
 };
 
@@ -4361,7 +4424,7 @@ async function handleCreateContact(event) {
 <BottomSheet
   open={isAddContactOpen}
   onClose={closeAddContact}
-  className={`${back[2]} !max-w-none md:!left-1/2 md:!right-auto md:!-ml-[240px] md:!w-[480px]`}
+  className={`${back[2]} !max-w-none !rounded-t-2xl border-y border-white/6 !shadow-lg md:!rounded-2xl md:!left-1/2 md:!right-auto md:!-ml-[240px] md:!w-[480px]`}
   label={language === "english" ? "New Contact" : "مخاطب جدید"}
   onEntered={() =>
     firstNameRef.current?.focus({ preventScroll: true })
@@ -4379,7 +4442,7 @@ async function handleCreateContact(event) {
         text-[20px]
         font-semibold
         leading-[28px]
-        ${isDark ? "text-white" : "text-[#4b2929]"}
+        ${contactMainTextClass}
       `}
     >
       {language === "english" ? "New Contact" : "مخاطب جدید"}
@@ -4411,7 +4474,7 @@ async function handleCreateContact(event) {
             bg-transparent
             px-[16px]
             text-[16px]
-            ${isDark ? "text-white" : "text-[#4b2929]"}
+            ${contactMainTextClass}
             outline-none
           `}
         />
@@ -4442,7 +4505,7 @@ async function handleCreateContact(event) {
             bg-transparent
             px-[16px]
             text-[16px]
-            ${isDark ? "text-white" : "text-[#4b2929]"}
+            ${contactMainTextClass}
             outline-none
           `}
         />
@@ -4476,12 +4539,12 @@ async function handleCreateContact(event) {
             bg-transparent
             text-center
             text-[16px]
-            ${isDark ? "text-white" : "text-[#4b2929]"}
+            ${contactMainTextClass}
             outline-none
           `}
         />
 
-        <span className="h-[20px] w-px shrink-0 bg-white/25" />
+        <span className={`h-[20px] w-px shrink-0 ${contactDividerClass}`} />
 
         <input
           id="new-contact-phone"
@@ -4499,7 +4562,7 @@ async function handleCreateContact(event) {
             px-[14px]
             text-left
             text-[16px]
-            ${isDark ? "text-white" : "text-[#4b2929]"}
+            ${contactMainTextClass}
             outline-none
           `}
         />
@@ -4542,8 +4605,10 @@ async function handleCreateContact(event) {
           duration-150
           ${
             syncToPhone
-              ? "border-transparent bg-[#A66AE8]"
-              : "border-white/45"
+              ? `border-transparent ${contactAccentFillClass}`
+              : isDark
+                ? "border-white/45"
+                : "border-[#252525]/35"
           }
         `}
       >
@@ -4563,7 +4628,7 @@ async function handleCreateContact(event) {
       </span>
     </button>
 
-    <div className="mt-[21px] h-px w-full bg-white/10" />
+    <div className={`mt-[21px] h-px w-full ${contactDividerClass}`} />
 
     {/* Add via QR */}
 
@@ -4581,7 +4646,7 @@ async function handleCreateContact(event) {
         gap-[10px]
         text-[16px]
         font-medium
-        text-[#A66AE8]
+        ${contactAccentTextClass}
       `}
     >
       <QrCode size={21} />
@@ -4603,7 +4668,7 @@ async function handleCreateContact(event) {
           px-[12px]
           py-[10px]
           text-[13px]
-          text-gray-400
+          ${contactMutedTextClass}
         `}
       >
         {addContactError}
@@ -4625,7 +4690,7 @@ async function handleCreateContact(event) {
         justify-center
         gap-[8px]
         rounded-full
-        bg-[#A66AE8]
+        ${contactAccentFillClass}
         text-[16px]
         font-semibold
         text-white
