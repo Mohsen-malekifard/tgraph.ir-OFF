@@ -708,10 +708,36 @@ export default function Home() {
   const [contacts, setContacts] = useState(OFFLINE_CONTACTS);
   const [contactsLoading, setContactsLoading] = useState(false);
   const [contactsError, setContactsError] = useState("");
-const accentTextClass = "text-[#A66AE8]";
 const isBlueTheme = theme === "blue";
+const isPurpleTheme = theme === "purple";
 
-const accentColor = "#A66AE8";
+const chatAccentTextClass = isBlueTheme
+  ? isDark
+    ? "text-[#91a8ef]"
+    : "text-[#1278e6]"
+  : isPurpleTheme
+    ? isDark
+      ? "text-[#c084fc]"
+      : "text-[#7e22ce]"
+    : isDark
+      ? "text-[#f08080]"
+      : "text-[#d93636]";
+
+const accentTextClass = chatAccentTextClass;
+
+const chatAccentColor = isBlueTheme
+  ? isDark
+    ? "#91a8ef"
+    : "#1278e6"
+  : isPurpleTheme
+    ? isDark
+      ? "#c084fc"
+      : "#7e22ce"
+    : isDark
+      ? "#f08080"
+      : "#d93636";
+
+const chatAccentSoftColor = `${chatAccentColor}1A`;
 
 
 
@@ -2033,6 +2059,11 @@ async function handleCreateContact(event) {
     <div
       data-app-theme={isDark ? "dark" : "light"}
       data-app-color={theme}
+      style={{
+        "--app-theme-accent": chatAccentColor,
+        "--app-theme-hover": chatAccentSoftColor,
+        "--app-theme-surface": chatAccentSoftColor,
+      }}
         className={`w-full h-screen  flex flex-row m-0 p-0 overflow-hidden min-w-0 transition-colors duration-200`}
       >
 
@@ -2066,14 +2097,14 @@ async function handleCreateContact(event) {
                   absolute top-0
                   w-full
                   overflow-hidden
-                   
+                  
                   backdrop-blur-sm
                   z-60
                   transition-[height]
                   duration-300
                   ease-out 
                   ${!activeCategory2 == 0 ? "hidden" : ""}
-                  ${isScrolled ? "h-[7%]" : "h-[12%]"}
+                  ${isScrolled ? "h-[9.5%]" : "h-[15%]"}
                 `}
               >
                 
@@ -2207,7 +2238,7 @@ async function handleCreateContact(event) {
                     <div
                       className={`flex ${
                         language == "english" ? "flex-row" : "flex-row"
-                      } items-center justify-between px-4 pt-3 pb-2 z-[99]`}
+                      } items-center justify-between pl-[20px] pr-[7px] pt-[5px] pb-2 z-[99]`}
                     >
                       {language == "english" ? (
                         <h1 className="text-[19px] font-semibold tracking-tight text-white">
@@ -2219,11 +2250,13 @@ async function handleCreateContact(event) {
                         </h1>
                       )}
 
-                      <span className="text-white/70 p-1 flex gap-5 ">
-                        <span className={`${isScrolled ? "opacity-100 scale-100" : "opacity-0 scale-0"}   transition-all duration-500 cursor-pointer`}>
+                      <span className={`${isDark ? "text-white" : "text-black"} p-1 flex gap-[7.5px] items-center`}>
+                        <span className={`${isScrolled ? "opacity-100 scale-100" : "opacity-0 scale-0"}   transition-all duration-500 cursor-pointer w-[42.5px] h-[42.5px] rounded-full flex items-center justify-center ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"} border-x
+            border-white/10 shadow-lg`}>
                           <SearchIcon size={20} />
                         </span>
-                        <div onClick={()=>setIsOpen4(true)} className="flex items-center justify-center w-[25px] h-[25px] rounded-full">
+                        <div onClick={()=>setIsOpen4(true)} className={`flex items-center justify-center w-[42.5px] h-[42.5px] rounded-full ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"} border-y
+            border-white/10 shadow-lg`}>
                           <EllipsisVertical size={20} />
                         </div>
                       </span>
@@ -2235,7 +2268,7 @@ async function handleCreateContact(event) {
                       className={`
                       
                         absolute
-                        -bottom-[0.5px]
+                        -bottom-[0px]
                         left-0
                         w-full
                         px-[10px]
@@ -2244,7 +2277,7 @@ async function handleCreateContact(event) {
                         gap-[10px]
                         overflow-hidden
                         transition-all
-                        duration-400
+                        duration-300
                         ease-in-out z-10
                         max-h-[50px]
                         ${
@@ -2281,6 +2314,8 @@ async function handleCreateContact(event) {
                   </>
                 )}
               </div>
+
+             
 
               {/* Selection More Menu */}
               {isSelectionMode && (
@@ -2618,7 +2653,7 @@ async function handleCreateContact(event) {
                             Sorted by last seen time
                           </span>
                         ) : (
-                          <span className={`text-[#A66AE8] font-semibold text-[13px] mr-[20px] `}>
+                          <span className={`${accentTextClass} font-semibold text-[13px] mr-[20px] `}>
                             مرتب شده بر اساس آخرین بازدید
                           </span>
                         )}
@@ -3132,7 +3167,7 @@ async function handleCreateContact(event) {
                             : "flex-row-reverse"
                         } gap-[17px] items-center h-[57px] w-full px-[20px]`}
                       >
-                        <div className="w-[27px] h-[27px] rounded-lg bg-purple-400 outline-[0.5px] outline-white/60 -outline-offset-1 flex items-center justify-center text-white">
+                        <div className={`w-[27px] h-[27px] rounded-lg ${contactAccentFillClass} outline-[0.5px] outline-white/60 -outline-offset-1 flex items-center justify-center text-white`}>
                           <FontAwesomeIcon icon={faGlobe} />
                         </div>
 
@@ -3712,7 +3747,7 @@ async function handleCreateContact(event) {
                   isSelectionMode={isSelectionMode}
                   selectedChatIds={selectedChatIds}
                   onToggleSelect={toggleChatSelection}
-                  accentColor={accentColor}
+                  accentColor={chatAccentColor}
                   checkBorderColor={chatListBackgroundColor}
                   archivedRow={{
                     visible: archivedCount > 0,
@@ -3739,7 +3774,7 @@ async function handleCreateContact(event) {
                  <div
   className="w-[45px] h-[45px] rounded-full text-white flex items-center justify-center shadow-lg"
   style={{
-    backgroundColor: accentColor,
+    backgroundColor: chatAccentColor,
   }}
 >
                     <MessageCirclePlus />
@@ -3789,7 +3824,7 @@ async function handleCreateContact(event) {
                         cursor-pointer
                         ${
                           activeCategory2 === index
-                            ? `${accentTextClass} font-medium`
+                            ? `${index === 0 ? chatAccentTextClass : accentTextClass} font-medium`
                             : mutedTabTextClass
                         }
                       `}
@@ -3864,7 +3899,7 @@ async function handleCreateContact(event) {
                         cursor-pointer
                         ${
                           activeCategory2 === index
-                            ? `${accentTextClass} font-medium`
+                            ? `${index === 0 ? chatAccentTextClass : accentTextClass} font-medium`
                             : mutedTabTextClass
                         }
                       `}
@@ -3872,9 +3907,14 @@ async function handleCreateContact(event) {
                        <span
                         className={`py-[23.8px] my-auto absolute inset-0 -z-10 rounded-full pointer-events-none transition-all duration-300 ease-out ${
                           activeCategory2 === index
-                            ? `opacity-100 scale-100 bg-[#A66AE8]/10`
+                            ? "opacity-100 scale-100"
                             : "opacity-0 scale-0"
                         }`}
+                        style={
+                          activeCategory2 === index
+                            ? { backgroundColor: chatAccentSoftColor }
+                            : undefined
+                        }
                       />
 
                       <div className="flex flex-col gap-[2.5px] items-center">
@@ -3907,24 +3947,23 @@ async function handleCreateContact(event) {
          
     
 
-          {/* Categories */}
+           {/* Categories */}
           <div
         
             className={`
-              bg-transparent
+              bg-transparent 
               absolute
-              w-1/3
-              max-md:w-3/3
+              inset-x-0 min-md:w-1/3 mt-[12.5px]
               z-40
               transition-all
               duration-500
               ease-out
               overscroll-y-none
               ${!activeCategory2 == 0 ? "hidden" : ""}
-              ${isScrolled || isSelectionMode ? "top-[60px]" : "top-[13%]"}
+              ${isScrolled || isSelectionMode ? "top-[50px]" : "top-[14%]"}
             `}
           >
-             <div className={`transition-all duration-100 ${isOpen4 ? "scale-100 origin-right opacity-100" : "scale-90 origin-right opacity-0 pointer-events-none"} absolute -top-20 right-2.5 w-auto min-w-[200px] tracking-wide h-auto ${isDark ? "bg-[#202020]" : back[2]} rounded-[12.5px] border-1 border-[#c6c5c5]/5 z-[999] flex flex-col gap-[12.5px] py-[10.5px]`}>
+             <div className={`shadow-lg transition-all duration-100 ${isOpen4 ? "scale-100 origin-right opacity-100" : "scale-90 origin-right opacity-0 pointer-events-none"} absolute ${isScrolled ? "-top-[51.5px]" : "-top-[99px]"} right-2.5 w-auto min-w-[200px] tracking-wide h-auto ${isDark ? "bg-[#202020]" : back[2]} rounded-[12.5px]   z-[999] flex flex-col gap-[12.5px] py-[10.5px]`}>
                 <div onClick={handleDayMode} className="flex gap-[10px] items-center w-full text-white mx-[10px]">
                   <User size={22}/>
                   {isDark ? <span>Day Mode</span> : <span>Dark Mode</span>}
@@ -3951,7 +3990,7 @@ async function handleCreateContact(event) {
           />
             <div
               ref={tabsContainerRef}
-              className={`relative ml-[10px] mr-[10px] h-[35px] rounded-full backdrop-blur-xl backdrop-saturate-150 border border-white/[0.04] flex ${
+              className={`relative ml-[10px] mr-[10px] h-[35px] rounded-full backdrop-blur-xl backdrop-saturate-150 border shadow-md border border-white flex ${
                 language == "english" ? "flex-row" : "flex-row-reverse"
               } items-center justify-between flex-nowrap overflow-x-scroll scrollbar-none px-[3px]`}
             >
@@ -4016,7 +4055,7 @@ async function handleCreateContact(event) {
           {/* Chat Content */}
           <div
   className={`
-    order-2
+    order-2 
     h-screen
       min-md:w-2/3
     max-md:inset-x-0
@@ -4110,7 +4149,7 @@ async function handleCreateContact(event) {
           language={language}
           onClick={openAddContact}
           label={language === "english" ? "New contact" : "مخاطب جدید"}
-          className="bg-[#A66AE8]"
+          className={contactAccentFillClass}
           delay={150}
         >
           <UserPlus size={24} fill="currentColor" />
@@ -4129,10 +4168,8 @@ async function handleCreateContact(event) {
     --app-theme-panel: #181818;
     --app-theme-text: #f5f3f7;
     --app-theme-muted: #89848e;
-    --app-theme-accent: #a66ae8;
     --app-theme-surface: #282828;
     --app-theme-nav: #181818;
-    --app-theme-hover: rgba(166, 106, 232, 0.13);
     --app-theme-border: rgba(255, 255, 255, 0.07);
   }
 
@@ -4141,10 +4178,7 @@ async function handleCreateContact(event) {
     --app-theme-panel: #edebeb;
     --app-theme-text: #202020;
     --app-theme-muted: #88838d;
-    --app-theme-accent: #9655cf;
-    --app-theme-surface: #a76ae866;
     --app-theme-nav: #ffffff;
-    --app-theme-hover: rgba(150, 85, 207, 0.10);
     --app-theme-border: rgba(40, 30, 50, 0.08);
   }
 
@@ -4207,7 +4241,17 @@ async function handleCreateContact(event) {
   [data-app-theme="light"]
     [class*="text-white"][class*="bg-green-500"],
   [data-app-theme="light"]
-    [class*="text-white"][class*="bg-purple-400"],
+    [class*="text-white"][class*="bg-[#91a8ef]"],
+  [data-app-theme="light"]
+    [class*="text-white"][class*="bg-[#1278e6]"],
+  [data-app-theme="light"]
+    [class*="text-white"][class*="bg-[#c084fc]"],
+  [data-app-theme="light"]
+    [class*="text-white"][class*="bg-[#7e22ce]"],
+  [data-app-theme="light"]
+    [class*="text-white"][class*="bg-[#f08080]"],
+  [data-app-theme="light"]
+    [class*="text-white"][class*="bg-[#d93636]"],
   [data-app-theme="light"]
     [class*="text-white"][style*="background-color"] {
     color: #ffffff !important;

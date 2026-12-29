@@ -55,10 +55,12 @@ export default function ChatsPage({
         scrollbar-none
         gap-0
         z-0
-        pt-[140px]
+        pt-[160px]
         ${chatListBackgroundClass}
       `}
     >
+
+      
       {archivedRow?.visible && (
         <button
           type="button"
@@ -124,6 +126,7 @@ export default function ChatsPage({
           className={index === data.length - 1 ? "mb-[120px]" : ""}
         >
           <Conver
+          isDark={isDark}
             language={language}
             title={item.title}
             category={item.category}

@@ -21,7 +21,7 @@ export default function Conver({
   checkBorderColor,
   onClick,
   onLongPress,
-  language,
+  language, isDark
 }) {
   const pressTimer = useRef(null);
   const pressStart = useRef({ x: 0, y: 0 });
@@ -106,10 +106,10 @@ export default function Conver({
       className={`
         w-full h-[75px] flex ${
           language == "english" ? "flex-row" : "flex-row-reverse"
-        } items-center justify-between relative px-[12.5px] py-[10px] 
+        } items-center justify-between relative px-[12.5px] py-[10px]
         cursor-pointer select-none [-webkit-touch-callout:none]
         transition-colors duration-200 ease-out
-        border-b-1 border-gray-300/10 
+         
         ${
           checked
             ? "bg-white/[0.08]"
@@ -161,7 +161,13 @@ export default function Conver({
           </div>
         </div>
 
-        <div
+       
+      </div>
+
+
+<div className="w-full flex flex-row-reverse mr-[15px] items-center justify-between">
+  <div className={`absolute top-[100%] w-full h-[1px] ${isDark ? "bg-white/12.5": "bg-gray-300/65"}`}/>
+       <div
           className={`flex flex-col ${
             language == "english" ? "text-left" : "text-right"
           } justify-center leading-[23px]`}
@@ -183,36 +189,24 @@ export default function Conver({
                 : (language === "english" ? "No messages yet" : "هنوز پیامی ارسال نشده است"))}
           </span>
         </div>
-      </div>
 
-      <div className="flex flex-col items-end gap-[5px] text-nowrap">
-        <div className="flex items-center gap-[4px]">
-          {isMuted && (
-            <span className="text-gray-500">
-              <BellOff size={14} />
-            </span>
-          )}
-
+      <div className="flex flex-col items-center gap-[5px] text-nowrap">
+    
+      
+          <div className={`w-[38px] h-[21.5px] flex items-center justify-center rounded-full  border-y border-white/35 ${isDark ? "bg-black text-gray-100" : "bg-[#edebeb] text-gray-600 shadow-md"} `}>
           {language == "english" ? (
             <span className="text-gray-500 font-normal text-sm" dir="ltr">
-              {dateE}
+              16:48
             </span>
           ) : (
-            <span className="text-gray-500 font-normal text-sm" dir="rtl">
-              {dateP}
+            <span className="pt-[1px] text-[10.8px] font-semibold text-sm" dir="rtl">
+              16:48
             </span>
           )}
         </div>
-
-        <div
-          className={`${
-            isPinned ? "" : "hidden"
-          } w-[22px] h-[22px] flex items-center justify-center rounded-full border-[0.9px] border-gray-500`}
-        >
-          <span className="text-gray-500">
-            <Pin size={12} className="fill-current rotate-45" />
-          </span>
-        </div>
+ <div className={`w-[22.5px] h-[22.5px] flex items-center justify-center text-[11.5px] font-black rounded-full ${isDark ? "bg-black text-white" : "bg-[#edebeb] text-black shadow-md"} border-y border-white/35 text-center pl-[0.8px] pt-[0.8px]`}>17</div>
+    
+      </div>
       </div>
     </div>
   );
