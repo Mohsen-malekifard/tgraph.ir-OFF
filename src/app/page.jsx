@@ -2238,7 +2238,7 @@ async function handleCreateContact(event) {
                     <div
                       className={`flex ${
                         language == "english" ? "flex-row" : "flex-row"
-                      } items-center justify-between pl-[20px] pr-[7px] pt-[5px] pb-2 z-[99]`}
+                      } items-center justify-between pl-[20px] pr-[7px] pt-[10px] pb-2 z-[99]`}
                     >
                       {language == "english" ? (
                         <h1 className="text-[19px] font-semibold tracking-tight text-white">
