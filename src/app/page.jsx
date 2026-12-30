@@ -4052,7 +4052,7 @@ async function handleCreateContact(event) {
             }`}
           />
             <div
-              ref={tabs2ContainerRef}
+              ref={tabs2ContainerRef} 
               className={`relative ml-[10px] mr-[10px] h-[35px] rounded-full border shadow-md border ${!isDark ? "border-black/10" : "border-white/7"} flex ${
                 language == "english" ? "flex-row" : "flex-row-reverse"
               } items-center justify-between flex-nowrap overflow-x-scroll scrollbar-none px-[3px]`}
