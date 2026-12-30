@@ -695,7 +695,7 @@ function buildPhone(countryCode, localNumber) {
 
 
 export default function Home() {
- 
+  const [isSearch, setIsSearch] = useState(false);
   const { activeB, setActiveB, des, setDes } = useB();
   const { activeA, setActiveA, setIsS, isS } = useA();
   const { setActivePV } = usePV();
@@ -757,7 +757,41 @@ const mutedTabTextClass = isDark
   const [activeCategory, setActiveCategory] = useState(0);
   const [activeFolderId, setActiveFolderId] = useState(null);
   const [chatFolders, setChatFolders] = useState([]);
-  const [activeCategory2, setActiveCategory2] = useState(0);
+  const [activeCategory2, setActiveCategory2] = useState(0); 
+  const [activeCategory3, setActiveCategory3] = useState(0); 
+  
+  const searchCategories = [
+    {
+      id: "0",
+      title: "گفتگوها",
+      folderId: null,
+      color: null,
+    },
+    {
+      id: "1",
+      title: "عناوین",
+      folderId: null,
+      color: null,
+    },
+    {
+      id: "2",
+      title: "شخصی",
+      folderId: null,
+      color: null,
+    },
+    {
+      id: "3",
+      title: "عمومی",
+      folderId: null,
+      color: null,
+    },
+    {
+      id: "4",
+      title: "سراسری",
+      folderId: null,
+      color: null,
+    }
+  ];
 
   const chatCategories = useMemo(
     () => [
@@ -953,13 +987,20 @@ const headerIconClass = isDark
     width: 0,
   });
 
+  const [indicator3, setIndicator3] = useState({
+    left: 0,
+    width: 0,
+  });
+
   const [indicator2, setIndicator2] = useState({
     left: 0,
     width: 0,
   });
 
   const tabsRef = useRef([]);
+  const tabs2Ref = useRef([]);
   const tabsContainerRef = useRef(null);
+  const tabs2ContainerRef = useRef(null);
   const chatsRef = useRef(null);
 
   const tabsRef2 = useRef([]);
@@ -1283,6 +1324,36 @@ const chatListBackgroundColor = isDark ? "bg-[#202020]" : "bg-[#fff]";
       window.removeEventListener("resize", updateIndicator);
     };
   }, [activeCategory, chatCategories]);
+
+  useEffect(() => {
+    const updateIndicator = () => {
+      const activeTab = tabs2Ref.current[activeCategory3];
+      const container = tabs2ContainerRef.current;
+
+      if (!activeTab || !container) {
+        return;
+      }
+
+      setIndicator3({
+        left: activeTab.offsetLeft,
+        width: activeTab.offsetWidth,
+      });
+    };
+
+    updateIndicator();
+
+    window.addEventListener("resize", updateIndicator);
+
+    return () => {
+      window.removeEventListener("resize", updateIndicator);
+    };
+  }, [activeCategory3, searchCategories]);
+
+
+
+
+
+
 
   useEffect(() => {
     const updateIndicator = () => {
@@ -2104,7 +2175,7 @@ async function handleCreateContact(event) {
                   duration-300
                   ease-out 
                   ${!activeCategory2 == 0 ? "hidden" : ""}
-                  ${isScrolled ? "h-[9.5%]" : "h-[15%]"}
+                  ${isScrolled || isSearch ? "h-[10%]" : "h-[15%]"}
                 `}
               >
                 
@@ -2238,7 +2309,7 @@ async function handleCreateContact(event) {
                     <div
                       className={`flex ${
                         language == "english" ? "flex-row" : "flex-row"
-                      } items-center justify-between pl-[20px] pr-[7px] pt-[10px] pb-2 z-[99]`}
+                      } items-center justify-between ${isSearch && "hidden"} pl-[20px] pr-[7px] pt-[10px] pb-2 z-[99]`}
                     >
                       {language == "english" ? (
                         <h1 className="text-[19px] font-semibold tracking-tight text-white">
@@ -2264,53 +2335,7 @@ async function handleCreateContact(event) {
 
 
                     
-                    <div
-                      className={`
-                      
-                        absolute
-                        -bottom-[0px]
-                        left-0
-                        w-full
-                        px-[10px]
-                        flex
-                        flex-col
-                        gap-[10px]
-                        overflow-hidden
-                        transition-all
-                        duration-300
-                        ease-in-out z-10
-                        max-h-[50px]
-                        ${
-                          isScrolled
-                            ? "opacity-0 scale-x-0 pointer-events-none"
-                            : "opacity-100 scale-x-100 translate-y-0"
-                        }
-                      `}
-                    >
-                      <div
-                        className={`px-[15px] w-full h-[40px] rounded-full outline-none bg-white/10 flex ${
-                          language == "english" ? "flex-row" : "flex-row-reverse"
-                        } items-center gap-[15px] relative`}
-                      >
-                        <span className="text-gray-400 text-center">
-                          <Search size={20} />
-                        </span>
-
-                        {language == "english" ? (
-                          <input
-                            className="outline-none w-full text-white placeholder:text-gray-400 placeholder:font-normal placeholder:text-[16px]"
-                            placeholder="Search Chats"
-                            onFocus={() => handleCategoryChange(0)}
-                          />
-                        ) : (
-                          <input
-                            className="outline-none text-right w-full text-white placeholder:text-gray-400 placeholder:font-normal placeholder:text-[16px]"
-                            placeholder="جستجو در تلگراف"
-                            onFocus={() => handleCategoryChange(0)}
-                          />
-                        )}
-                      </div>
-                    </div>
+                    
                   </>
                 )}
               </div>
@@ -3724,10 +3749,12 @@ async function handleCreateContact(event) {
                 )}
               </div>
 
-              
+              {activeCategory2 == 0 && (
+                <div className={`absolute mt-[90px] w-full h-screen ${isDark ? "bg-[#181818]" : "bg-white"} transition-all duration-400 z-[100]  ${isSearch ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`} />
+              )}
               
               {/* Chats */}
-              {activeCategory2 == 0 && (
+              {activeCategory2 == 0  && (
                 
                 <ChatsPage
                   data={filteredChats}
@@ -3759,6 +3786,7 @@ async function handleCreateContact(event) {
                     },
                   }}
                   isDark={isDark}
+                  isSearch={isSearch}
                 /> 
               )}
               
@@ -3944,13 +3972,153 @@ async function handleCreateContact(event) {
           </div>
 
           
+
+          <div
+                      className={` ${!activeCategory2==0 && "hidden"}
+                      z-[10]
+                        absolute
+                        ${isSearch ? "top-[12.5px]" : "top-[70px]"}
+                        left-0
+                        max-md:w-3/3 min-md:w-1/3
+                        px-[10px]
+                        flex
+                        flex-col
+                        gap-[10px]
+                        overflow-hidden
+                        transition-all
+                        duration-500
+                        ease-in-out 
+                        max-h-[50px]
+                        ${
+                          isScrolled && !isSearch
+                            ? "opacity-0 scale-x-0 pointer-events-none"
+                            : "opacity-100 scale-x-100 translate-y-0"
+                        }
+                      `}
+                    >
+                      <div
+                        className={`px-[15px] justify-between w-full h-[40px] rounded-full outline-none bg-white/10 flex ${
+                          language == "english" ? "flex-row" : "flex-row"
+                        } items-center  relative`}
+                      >
+                        <div onClick={()=>setIsSearch(false)} className={`text-center transition-all duration-300 ${isSearch ? "scale-100 opacity-100" : "scale-0 opacity-0"} ${isDark ? "text-gray-400" : "text-gray-600"}`}><X size={20}/></div>
+                        <div className="flex flex-row-reverse gap-[15px] items-center">
+                        <span className="text-gray-400 text-center">
+                          <Search size={20} />
+                        </span>
+
+                        {language == "english" ? (
+                          <input
+                            className="outline-none w-full text-white placeholder:text-gray-400 placeholder:font-normal placeholder:text-[16px]"
+                            placeholder="Search Chats"
+                            onFocus={() => handleCategoryChange(0)}
+                          />
+                        ) : (
+                          <input
+                            className="outline-none text-right w-full text-white placeholder:text-gray-400 placeholder:font-normal placeholder:text-[16px]"
+                            placeholder="جستجو در تلگراف"
+                            //onFocus={() => handleCategoryChange(0)}
+                            onFocus={()=>setIsSearch(true)}
+                          />
+                        )}
+                        </div>
+                      </div>
+                    </div>
          
+
+           {/* Categories */}
+          <div
+        
+            className={`
+              ${isSearch ? " opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}
+              ${isDark ? "bg-[#181818]" : "bg-[#ffffff]"} 
+              absolute
+              inset-x-0 min-md:w-1/3 mt-[12.5px]
+              z-[5]
+              transition-all
+              duration-500
+              ease-out
+              overscroll-y-none top-[45px]
+              ${!activeCategory2 == 0 ? "hidden" : ""}
+          
+            `}
+          >
+             
+
+                <div
+            onClick={isOpen4 ? () => setIsOpen4(null) : undefined}
+            className={`fixed inset-0 z-[40] ${
+              isOpen4 ? "panels-a-backdrop-enter" : "panels-a-backdrop-exit"
+            }`}
+          />
+            <div
+              ref={tabs2ContainerRef}
+              className={`relative ml-[10px] mr-[10px] h-[35px] rounded-full border shadow-md border ${!isDark ? "border-black/10" : "border-white/7"} flex ${
+                language == "english" ? "flex-row" : "flex-row-reverse"
+              } items-center justify-between flex-nowrap overflow-x-scroll scrollbar-none px-[3px]`}
+            >
+              <span
+                className="absolute top-1/2 -translate-y-1/2 h-[27px] rounded-full backdrop-blur-md bg-[#ffffff]/10 transition-all duration-300 ease-out pointer-events-none"
+                style={{
+                  left: indicator3.left,
+                  width: indicator3.width,
+                }}
+              />
+
+              {searchCategories.map((category, index) => (
+                <button
+                  key={category.id}
+                  ref={(el) => {
+                    tabs2Ref.current[index] = el;
+                  }}
+                  type="button"
+                  onClick={() => {
+                    setActiveFolderId(category.folderId);
+                    setActiveCategory3(index);
+                  }}
+                  className={`
+                    relative z-10
+                    h-[34px]
+                    px-[12px]
+                    flex items-center justify-center
+                    border-none
+                    outline-none
+                    bg-transparent
+                    rounded-full
+                    font-sans
+                    text-[14px]
+                    whitespace-nowrap
+                    cursor-pointer
+                    transition-colors duration-300
+                    ${
+                      activeCategory3 === index
+                        ? `${accentTextClass} font-medium`
+                        : mutedTabTextClass
+                    }
+                  `}
+                >
+                  <span className="flex items-center gap-[6px]">
+                    {category.folderId && (
+                      <span
+                        className="h-[7px] w-[7px] shrink-0 rounded-full"
+                        style={{
+                          backgroundColor: category.color || accentColor,
+                        }}
+                      />
+                    )}
+                    {category.title}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
     
 
            {/* Categories */}
           <div
         
             className={`
+              ${isSearch && "translate-y-[500px] opacity-0 ease-in-out scale-x-50"}
               bg-transparent 
               absolute
               inset-x-0 min-md:w-1/3 mt-[12.5px]
@@ -3960,7 +4128,7 @@ async function handleCreateContact(event) {
               ease-out
               overscroll-y-none
               ${!activeCategory2 == 0 ? "hidden" : ""}
-              ${isScrolled || isSelectionMode ? "top-[50px]" : "top-[14%]"}
+              ${isScrolled || isSelectionMode ? "top-[55px]" : "top-[13.85%]"}
             `}
           >
              <div className={`shadow-lg transition-all duration-100 ${isOpen4 ? "scale-100 origin-right opacity-100" : "scale-90 origin-right opacity-0 pointer-events-none"} absolute ${isScrolled ? "-top-[51.5px]" : "-top-[99px]"} right-2.5 w-auto min-w-[200px] tracking-wide h-auto ${isDark ? "bg-[#202020]" : back[2]} rounded-[12.5px]   z-[999] flex flex-col gap-[12.5px] py-[10.5px]`}>

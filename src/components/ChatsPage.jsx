@@ -20,7 +20,7 @@ export default function ChatsPage({
   accentColor,
   checkBorderColor,
   archivedRow,
-  isDark
+  isDark, isSearch
 }) {
   const checkedIds = Array.isArray(selectedChatIds) ? selectedChatIds : [];
   const isEnglish = language === "english";
@@ -45,8 +45,8 @@ export default function ChatsPage({
         setIsScrolled(event.currentTarget.scrollTop > 10);
       }}
       className={`
-        w-full
-       min-h-screen
+       
+       w-full min-h-screen
         flex-1
         flex flex-col
         overflow-y-auto
@@ -55,7 +55,7 @@ export default function ChatsPage({
         scrollbar-none
         gap-0
         z-0
-        pt-[160px]
+        pt-[162.5px]
         ${chatListBackgroundClass}
       `}
     >
@@ -123,7 +123,8 @@ export default function ChatsPage({
       {data.map((item, index) => (
         <div
           key={item.conversationId ?? index}
-          className={index === data.length - 1 ? "mb-[120px]" : ""}
+          className={index === data.length - 1 ? `mb-[120px]` : ` ${isSearch && "scale-x-95 -translate-y-20"}
+        transition-all duration-500`}
         >
           <Conver
           isDark={isDark}
