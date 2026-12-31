@@ -331,7 +331,7 @@ export default function Account({
           </div>
 
           <span className={`relative text-[17px] -mt-[41px] font-bold mx-auto`}>
-            Account
+            حساب کاربری
           </span>
 
           <div

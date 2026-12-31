@@ -420,7 +420,7 @@ export default function Settings({
               ${isScrolled3 ? "opacity-100" : "opacity-0"}
             `}
           >
-            Settings
+            تنظیمات
           </span>
 
           {/* Header Actions */}

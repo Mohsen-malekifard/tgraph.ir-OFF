@@ -1867,15 +1867,22 @@ export default function ChatFolders({
             : "بازگشت"
         }
         tabIndex={isPickerHeaderActive ? 0 : -1}
-        className={`${headerControlClass(isPickerHeaderActive)} left-[15px] top-[14px] ${
-          isDark
-            ? "bg-[#151515]"
-            : "bg-[#edebeb]"
-        }`}
+        className={`${headerControlClass(isPickerHeaderActive)} w-[50px]
+              h-[50px]
+              rounded-full
+              ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
+              z-[50]
+              top-[14px]
+              left-[15px]
+              absolute
+              border-y
+              border-white/6
+              flex
+              items-center
+              justify-center shadow-lg`}
       >
-        <ArrowRight
-          size={20}
-          className={isEnglish ? "" : "rotate-180"}
+        <X
+          size={22.5}
         />
       </button>
 
@@ -1949,12 +1956,23 @@ export default function ChatFolders({
             : "تأیید"
         }
         tabIndex={isPickerHeaderActive ? 0 : -1}
-        className={`${headerControlClass(isPickerHeaderActive)} right-[15px] top-[14px] text-white`}
-        style={{
-          backgroundColor: accentColor,
-        }}
+        className={`${headerControlClass(isPickerHeaderActive)} transition-all
+              duration-250
+              w-[50px]
+              h-[50px]
+              rounded-full
+              ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
+              z-[50]
+              top-[14px]
+              right-[15px]
+              absolute
+              border-y
+              border-white/6
+              flex
+              items-center
+              justify-center shadow-lg`}
       >
-        <Check size={21} />
+        <CheckIcon size={22.5} />
       </button>
     </header>
   );

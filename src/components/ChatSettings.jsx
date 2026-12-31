@@ -533,7 +533,7 @@ export default function ChatSettings({
         </div>
 
         <span className={`relative text-[17px] -mt-[41px] font-bold mx-auto `}>
-          Chat Settings
+          تنظیمات ظاهری
         </span>
 
         {isOpen7 && (

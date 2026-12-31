@@ -272,7 +272,7 @@ export default function Username({
         <span
           className={`relative text-[17px] -mt-[41px] font-bold mx-auto`}
         >
-          {isEnglish ? "Username" : "تغییر نام کاربری"}
+          {isEnglish ? "Username" : "تغییر نام‌کاربری"}
         </span>
 
         {/* Header Check */}
