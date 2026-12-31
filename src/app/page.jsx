@@ -3986,7 +3986,7 @@ async function handleCreateContact(event) {
                         gap-[10px]
                         overflow-hidden
                         transition-all
-                        duration-500
+                        duration-300
                         ease-in-out 
                         max-h-[50px]
                         ${
