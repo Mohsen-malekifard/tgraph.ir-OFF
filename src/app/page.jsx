@@ -2641,7 +2641,7 @@ async function handleCreateContact(event) {
             border-white/10 shadow-lg`}>
                           <span className={`transition-all absolute duration-300 ${isSearch2 ? "opacity-0" : "opacity-100"}`}><SearchIcon size={20} /></span>
 
-                          <div className={`transition-all duration-400 w-full h-[42.5px] rounded-full ${isSearch2 ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-auto"}`}>
+                          <div className={`transition-all duration-400 w-full h-[42.5px] rounded-full flex flex-row-reverse items-center justify-between ${isSearch2 ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-auto"}`}>
                             <input
                 maxLength={35}
                 required dir="rtl"
@@ -2664,6 +2664,12 @@ async function handleCreateContact(event) {
                   outline-0
                 `}
               />
+              <div onClick={(e) => {
+    e.stopPropagation();
+    setIsSearch2(false);
+  }} className={`${isSearch2 ? "scale-100 opacity-100" : "scale-0 opacity-0"} transition-all duration-400 ${isDark ? "text-[#89848e]" : "text-[#88838d]"} ml-[10px]`} >
+                <X size={22.5} />
+              </div>
                           </div>
                         </span>
 </div>
