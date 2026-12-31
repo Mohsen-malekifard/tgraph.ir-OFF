@@ -32,6 +32,7 @@ import Account from "./Account";
 import { useTheme } from "@/context/ThemeContext";
 import { useData } from "@/context/DataContext";
 import ChatFolders from "./ChatFolders";
+import Language from "./Language";
 
 import { Edit } from "lucide-react";
 import { Edit3 } from "lucide-react";
@@ -264,6 +265,19 @@ export default function Settings({
           />
         )}
 
+
+         {des == "language" && (
+          <Language
+            setDes={setDes}
+            theme={theme}
+            setIsOpen2={setIsOpen2}
+            setTheme={setTheme}
+            isDark={isDark}
+            setIsDark={setIsDark}
+            language={language}
+            setActiveB={setActiveB}
+          />
+         )}
       </div>
 
       <div
@@ -937,6 +951,7 @@ export default function Settings({
             {/* Language */}
 
             <div
+              onClick={()=>setDes("language")}
               className={`
                 flex
                 ${

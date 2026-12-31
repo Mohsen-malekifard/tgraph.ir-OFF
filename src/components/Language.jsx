@@ -264,17 +264,7 @@ export default function Language({
         scrollbar-none
         pb-[200px]
         overscroll-contain
-        will-change-transform
-        transition-[transform,opacity]
-        duration-300
-        ease-[cubic-bezier(0.22,1,0.36,1)]
       `}
-      style={{
-        transform: isVisible
-          ? "translateX(0)"
-          : "translateX(100%)",
-        opacity: isVisible ? 1 : 0,
-      }}
     >
 
       {/* Header */}
@@ -349,7 +339,7 @@ export default function Language({
         </div>
 
         <span className={`relative text-[17px] -mt-[41px] font-bold mx-auto`}>
-          Account
+          زبان
         </span>
 
         <div

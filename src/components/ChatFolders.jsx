@@ -23,6 +23,7 @@ import {
   FolderPlus,
 } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
+import { CheckIcon } from "lucide-react";
 
 const STORAGE_KEY = "telegraph_chat_folders_v1";
 const FOLDERS_UPDATED_EVENT = "telegraph:chat-folders-updated";
@@ -1835,15 +1836,22 @@ export default function ChatFolders({
             : "بازگشت"
         }
         tabIndex={isEditorHeaderActive ? 0 : -1}
-        className={`${headerControlClass(isEditorHeaderActive)} left-[15px] top-[14px] ${
-          isDark
-            ? "bg-[#151515]"
-            : "bg-[#edebeb]"
-        }`}
+        className={`${headerControlClass(isEditorHeaderActive)} w-[50px]
+              h-[50px]
+              rounded-full
+              ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
+              z-[50]
+              top-[14px]
+              left-[15px]
+              absolute
+              border-y
+              border-white/6
+              flex
+              items-center
+              justify-center shadow-lg`}
       >
-        <ArrowRight
-          size={20}
-          className={isEnglish ? "" : "rotate-180"}
+        <X
+          size={22.5}
         />
       </button>
 
@@ -1909,12 +1917,24 @@ export default function ChatFolders({
             : "ذخیره پوشه"
         }
         tabIndex={isEditorHeaderActive ? 0 : -1}
-        className={`${headerControlClass(isEditorHeaderActive)} right-[15px] top-[14px] text-white`}
-        style={{
-          backgroundColor: accentColor,
-        }}
+        className={`${headerControlClass(isEditorHeaderActive)} 
+              transition-all
+              duration-250
+              w-[50px]
+              h-[50px]
+              rounded-full
+              ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"}
+              z-[50]
+              top-[14px]
+              right-[15px]
+              absolute
+              border-y
+              border-white/6
+              flex
+              items-center
+              justify-center shadow-lg`}
       >
-        <Check size={21} />
+        <CheckIcon size={22.5} />
       </button>
 
       {/* Picker confirm icon */}

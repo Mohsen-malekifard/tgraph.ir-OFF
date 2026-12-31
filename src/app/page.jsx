@@ -54,6 +54,7 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import ChatSettings from "@/components/ChatSettings";
 import Account from "@/components/Account";
+import PrivacySecurity from "@/components/PrivacySecurity";
 
 import {
   byPrefixAndName,
@@ -108,6 +109,9 @@ import { Edit2 } from "lucide-react";
 import { TimerReset } from "lucide-react";
 import { LucideShare } from "lucide-react";
 import { Palette } from "lucide-react";
+import Language from "@/components/Language";
+import ChatFolders from "@/components/ChatFolders";
+import Notifications from "@/components/Notifications";
 
 const data1 = [
   {
@@ -696,6 +700,7 @@ function buildPhone(countryCode, localNumber) {
 
 export default function Home() {
   const [isSearch, setIsSearch] = useState(false);
+  const [isSearch2, setIsSearch2] = useState(false);
   const { activeB, setActiveB, des, setDes } = useB();
   const { activeA, setActiveA, setIsS, isS } = useA();
   const { setActivePV } = usePV();
@@ -1007,6 +1012,8 @@ const headerIconClass = isDark
   const tabsContainerRef2 = useRef(null);
 
   const contactsRef = useRef([]);
+
+  const [search2, setSearch2] = useState("");
 
   // انیمیشن انتقال صفحات پایین
   const categoryPanelRef = useRef(null);
@@ -2096,28 +2103,84 @@ async function handleCreateContact(event) {
 >
 
  
-  {des == "chat-settings" && (<ChatSettings
-
-    theme={theme}
-                setDes={setDes}
-                setTheme={setTheme}
-                isDark={isDark}
-                setIsDark={setIsDark}
-                language={language}
-                setActiveB={setActiveB}
-              
-  />)}
-
-  {des == "account" && (<Account
-            setDes={setDes}
-                theme={theme}
-                 setIsOpen2={setIsOpen2}
-                setTheme={setTheme}
-                isDark={isDark}
-                setIsDark={setIsDark}
-                language={language}
-                setActiveB={setActiveB}
-              />)}
+  {des == "chat-settings" && (
+            <ChatSettings
+              theme={theme}
+              setDes={setDes}
+              setTheme={setTheme}
+              isDark={isDark}
+              setIsDark={setIsDark}
+              language={language}
+              setActiveB={setActiveB}
+            />
+          )}
+  
+          {des == "account" && (
+            <Account
+              des={des}
+              setDes={setDes}
+              theme={theme}
+              setIsOpen2={setIsOpen2}
+              setTheme={setTheme}
+              isDark={isDark}
+              setIsDark={setIsDark}
+              language={language}
+              setActiveB={setActiveB}
+            />
+          )}
+  
+          {des == "privacy-security" && (
+            <PrivacySecurity
+              setDes={setDes}
+              theme={theme}
+              setIsOpen2={setIsOpen2}
+              setTheme={setTheme}
+              isDark={isDark}
+              setIsDark={setIsDark}
+              language={language}
+              setActiveB={setActiveB}
+            />
+          )}
+  
+          {des == "notifications" && (
+            <Notifications
+              setDes={setDes}
+              theme={theme}
+              setIsOpen2={setIsOpen2}
+              setTheme={setTheme}
+              isDark={isDark}
+              setIsDark={setIsDark}
+              language={language}
+              setActiveB={setActiveB}
+            />
+          )}
+  
+          {des == "chat-folders" && (
+            <ChatFolders
+              setDes={setDes}
+              theme={theme}
+              setIsOpen2={setIsOpen2}
+              setTheme={setTheme}
+              isDark={isDark}
+              setIsDark={setIsDark}
+              language={language}
+              setActiveB={setActiveB}
+            />
+          )}
+  
+  
+           {des == "language" && (
+            <Language
+              setDes={setDes}
+              theme={theme}
+              setIsOpen2={setIsOpen2}
+              setTheme={setTheme}
+              isDark={isDark}
+              setIsDark={setIsDark}
+              language={language}
+              setActiveB={setActiveB}
+            />
+           )}
 </div>
     <PanelsA />
 
@@ -2520,7 +2583,14 @@ async function handleCreateContact(event) {
                       </div>
                     </div>
 
-                    <div className="fixed inset-x-0 h-[110px] z-[40] flex items-center justify-between px-[15px]">
+                    <div
+            onClick={isSearch2 ? () => setIsSearch2(null) : undefined}
+            className={`fixed inset-0 z-[40] ${
+              isSearch2 ? "panels-a-backdrop-enter" : "panels-a-backdrop-exit"
+            }`}
+          />    
+
+                    <div className="fixed inset-x-0 h-[110px] z-[50] flex flex-row-reverse items-center justify-between px-[15px]">
   {/* Layer 1: soft blur across the whole header */}
   <div
     aria-hidden="true"
@@ -2563,34 +2633,48 @@ async function handleCreateContact(event) {
 
   <div className="invisible " />
 
-  <span className="relative text-[17px] -mt-[42.5px] font-bold mx-auto text-white">
+  <span className="absolute text-[17px] -mt-[42.5px] font-bold mx-auto text-center left-1/2 -translate-x-1/2 text-white">
     Contacts
   </span>
 
-  <div
-    className={`${
-      isOpen5 == true ? `w-[160px] h-[100px] rounded-2xl ${isDark ? "bg-[#151515]" : "bg-[#edebeb]"}` : `w-[85px] h-[40px] rounded-3xl ${isDark ? "bg-[#151515]" : "bg-[#edebeb]"}`
-    } transition-all duration-100 ease-in-out z-[50] top-[12.5px] right-[15px] absolute  outline-1 outline-white/10 -outline-offset-1 flex items-center justify-between px-[12.5px]`}
-  >
-    <span
-      className={`transition-opacity duration-100 ${
-        isOpen5 ? "opacity-0" : "opacity-100"
-      } text-white `}
-    >
-      <SearchIcon size={20} />
-    </span>
+  <span onClick={()=>setIsSearch2(true)} className={`${isSearch2 ? "w-3/3" : "w-[42.5px]"} origin-right opacity-100 scale-100 transition-all -mt-[43.5px] ml-[100%] shrink-0 duration-300 cursor-pointer h-[42.5px] rounded-full flex z-[90] items-center ml-[15px] justify-center ${isDark ? "bg-[#181818] text-white" : "bg-[#edebeb] text-black"} border-x
+            border-white/10 shadow-lg`}>
+                          <span className={`transition-all absolute duration-300 ${isSearch2 ? "opacity-0" : "opacity-100"}`}><SearchIcon size={20} /></span>
 
-    <span
-      onClick={() => setIsOpen5(true)}
-      className={`transition-opacity duration-100 ${
-        isOpen5 ? "opacity-0" : "opacity-100"
-      } text-white`}
-    >
-      <EllipsisVertical size={20} />
-    </span>
-  </div>
+                          <div className={`transition-all duration-400 w-full h-[42.5px] rounded-full ${isSearch2 ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-auto"}`}>
+                            <input
+                maxLength={35}
+                required dir="rtl"
+                type="text"
+                autoComplete="off"
+                autoFocus={isSearch2}
+                value={search2}
+                onChange={(e) => setSearch2(e.target.value)}
+                placeholder="جستجوی مخاطبین"
+                className={`
+                  ${language == "english" ? "text-left" : "text-right"}
+                  border-0 pr-[20px]
+                  bg-transparent
+                  text-white ${isDark ? "placeholder:text-[#89848e]" : "placeholder:text-[#88838d]"} placeholder:font-normal placeholder:text-[16px]
+                  font-medium
+                  w-full
+                  
+                  h-[42.5px]
+                  appearance-none
+                  outline-0
+                `}
+              />
+                          </div>
+                        </span>
 </div>
-                    
+
+
+<div
+            onClick={isSearch2 ? () => setIsSearch2(null) : undefined}
+            className={`fixed inset-0 z-[40] ${
+              isSearch2 ? "panels-a-backdrop-enter" : "panels-a-backdrop-exit"
+            }`}
+          />                    
                     
                     <div
             onClick={isOpen5 ? () => setIsOpen5(null) : undefined}
@@ -3050,6 +3134,7 @@ async function handleCreateContact(event) {
                       </div>
 
                       <div
+                      onClick={() => setDes("privacy-security")}
                         className={`flex ${
                           language == "english"
                             ? "flex-row"
@@ -3084,6 +3169,7 @@ async function handleCreateContact(event) {
                       </div>
 
                       <div
+                      onClick={() => setDes("notifications")}
                         className={`flex ${
                           language == "english"
                             ? "flex-row"
@@ -3118,6 +3204,7 @@ async function handleCreateContact(event) {
                       </div>
 
                       <div
+                      onClick={() => setDes("chat-folders")}
                         className={`flex ${
                           language == "english"
                             ? "flex-row"
@@ -3186,6 +3273,7 @@ async function handleCreateContact(event) {
                       </div>
 
                       <div
+                        onClick={()=>setDes("language")}
                         className={`flex ${
                           language == "english"
                             ? "flex-row"
@@ -4317,7 +4405,7 @@ async function handleCreateContact(event) {
           language={language}
           onClick={openAddContact}
           label={language === "english" ? "New contact" : "مخاطب جدید"}
-          className={contactAccentFillClass}
+          className={`${contactAccentFillClass} mb-[108px]`}
           delay={150}
         >
           <UserPlus size={24} fill="currentColor" />

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { X, Check, UserPlus, LogOut, EllipsisVertical, SearchIcon, Edit2 } from "lucide-react";
@@ -15,7 +14,8 @@ import { CheckCheck } from "lucide-react";
 import { CheckIcon } from "lucide-react";
 import Username from "./Username";
 
-export default function Account({ activeB,
+export default function Account({
+  activeB,
   setActiveB,
   theme,
   setTheme,
@@ -24,9 +24,11 @@ export default function Account({ activeB,
   language,
   isB,
   setIsS,
-  setDes}) {
+  setDes
+}) {
   const { name, lastName, bio } = useData();
-  const {back} = useTheme();
+  const { back } = useTheme();
+
   const [newName, setNewName] = useState(name);
   const [newLastName, setNewLastName] = useState(lastName);
   const [newBio, setNewBio] = useState(bio);
@@ -38,15 +40,16 @@ export default function Account({ activeB,
   const [hasOpenedUsername, setHasOpenedUsername] = useState(false);
 
   useEffect(() => {
-  const timer = setTimeout(() => {
-    setHasOpenedUsername(true);
-  }, 350);
+    const timer = setTimeout(() => {
+      setHasOpenedUsername(true);
+    }, 350);
 
-  return () => clearTimeout(timer);
-}, []);
+    return () => clearTimeout(timer);
+  }, []);
 
   const isEnglish = language === "english";
   const isBlueTheme = theme === "blue";
+  const isPurpleTheme = theme === "purple";
 
   const openUsername = () => {
     setHasOpenedUsername(true);
@@ -62,12 +65,18 @@ export default function Account({ activeB,
     ? isDark
       ? "text-[#91a8ef]"
       : "text-[#1278e6]"
-    : isDark
-      ? "text-[#f08080]"
-      : "text-[#d93636]";
+    : isPurpleTheme
+      ? isDark
+        ? "text-[#c084fc]"
+        : "text-[#7e22ce]"
+      : isDark
+        ? "text-[#f08080]"
+        : "text-[#d93636]";
 
   // Main text colors
-  const mainTextClass = isDark ? "text-white" : "text-[#252525]";
+  const mainTextClass = isDark
+    ? "text-white"
+    : "text-[#252525]";
 
   // Input text and cursor colors
   const inputTextClass = isDark
@@ -75,7 +84,9 @@ export default function Account({ activeB,
     : "text-[#252525] caret-[#252525]";
 
   // Gray text: stronger contrast in light themes
-  const grayTextClass = isDark ? "text-gray-500" : "text-gray-700";
+  const grayTextClass = isDark
+    ? "text-gray-500"
+    : "text-gray-700";
 
   // Placeholder colors
   const placeholderClass = isDark
@@ -87,9 +98,13 @@ export default function Account({ activeB,
     ? isDark
       ? "bg-[#282C3F]"
       : "bg-[#dceaff]"
-    : isDark
-      ? "bg-[#252525]"
-      : "bg-[#ffe0e0]";
+    : isPurpleTheme
+      ? isDark
+        ? "bg-[#30263b]"
+        : "bg-[#f3e8ff]"
+      : isDark
+        ? "bg-[#252525]"
+        : "bg-[#ffe0e0]";
 
   const headerIconClass = isDark
     ? "text-white/80"
@@ -99,25 +114,35 @@ export default function Account({ activeB,
     ? "text-white"
     : isBlueTheme
       ? "text-[#253651]"
-      : "text-[#4b2929]";
+      : isPurpleTheme
+        ? "text-[#3f2852]"
+        : "text-[#4b2929]";
 
   // Header background when scrolling
   const headerBackgroundClass = isBlueTheme
     ? isDark
       ? "bg-[#1d202e]"
       : "bg-[#1278e6]"
-    : isDark
-      ? "bg-[#181818]"
-      : "bg-[#ec5454]";
+    : isPurpleTheme
+      ? isDark
+        ? "bg-[#18121f]"
+        : "bg-[#9333ea]"
+      : isDark
+        ? "bg-[#181818]"
+        : "bg-[#ec5454]";
 
   // Divider colors
   const dividerBackgroundClass = isBlueTheme
     ? isDark
       ? "bg-[#303346]"
       : "bg-[#b8cfee]"
-    : isDark
-      ? "bg-[#3a3030]"
-      : "bg-[#efbcbc]";
+    : isPurpleTheme
+      ? isDark
+        ? "bg-[#403447]"
+        : "bg-[#e4d3f2]"
+      : isDark
+        ? "bg-[#3a3030]"
+        : "bg-[#efbcbc]";
 
   const headerTextClass = isDark
     ? "text-white"
@@ -148,45 +173,45 @@ export default function Account({ activeB,
 
       {/* Username - Sliding Panel */}
 
-<div
-  className={`
-    fixed
-    inset-0
-    z-[70]
-    h-screen
-    w-full
-    overflow-hidden
-    transform-gpu
-    will-change-transform
-    transition-[transform,opacity]
-    duration-300
-    ease-[cubic-bezier(0.22,1,0.36,1)]
-    [&>div]:!transform-none
-    [&>div]:!opacity-100
-    [&>div]:!transition-none
-    ${
-      des2 === "username"
-        ? "opacity-100 pointer-events-auto"
-        : "opacity-0 pointer-events-none"
-    }
-  `}
-  style={{
-    transform:
-      des2 === "username"
-        ? "translateX(0)"
-        : "translateX(100%)",
-  }}
->
-  {hasOpenedUsername && (
-    <Username
-      setDes={closeUsername}
-      theme={theme}
-      isDark={isDark}
-      language={language}
-      isActive={des2 === "username"}
-    />
-  )}
-</div>
+      <div
+        className={`
+          fixed
+          inset-0
+          z-[70]
+          h-screen
+          w-full
+          overflow-hidden
+          transform-gpu
+          will-change-transform
+          transition-[transform,opacity]
+          duration-300
+          ease-[cubic-bezier(0.22,1,0.36,1)]
+          [&>div]:!transform-none
+          [&>div]:!opacity-100
+          [&>div]:!transition-none
+          ${
+            des2 === "username"
+              ? "opacity-100 pointer-events-auto"
+              : "opacity-0 pointer-events-none"
+          }
+        `}
+        style={{
+          transform:
+            des2 === "username"
+              ? "translateX(0)"
+              : "translateX(100%)",
+        }}
+      >
+        {hasOpenedUsername && (
+          <Username
+            setDes={closeUsername}
+            theme={theme}
+            isDark={isDark}
+            language={language}
+            isActive={des2 === "username"}
+          />
+        )}
+      </div>
 
       <div
         onScroll={handleScroll}
@@ -282,7 +307,9 @@ export default function Account({ activeB,
           />
 
           <div
-            onClick={() => {setActiveB(null)}}
+            onClick={() => {
+              setActiveB(null);
+            }}
             className={`
               w-[50px]
               h-[50px]
@@ -307,7 +334,9 @@ export default function Account({ activeB,
           </span>
 
           <div
-            onClick={() => {setActiveB(null)}}
+            onClick={() => {
+              setActiveB(null);
+            }}
             className={`
               ${(newName !== name || newLastName !== lastName || newBio !== bio) && "scale-100 opacity-100"}
               transition-all
