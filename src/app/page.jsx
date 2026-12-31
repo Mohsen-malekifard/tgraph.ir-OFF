@@ -4096,7 +4096,7 @@ async function handleCreateContact(event) {
                         } items-center  relative`}
                       >
                         <div onClick={()=>setIsSearch(false)} className={`text-center transition-all duration-300 ${isSearch ? "scale-100 opacity-100" : "scale-0 opacity-0"} ${isDark ? "text-gray-400" : "text-gray-600"}`}><X size={20}/></div>
-                        <div className="flex flex-row-reverse gap-[15px] items-center">
+                        <div className="min-w-full pr-[18px] flex flex-row-reverse gap-[10px] items-center">
                         <span className="text-gray-400 text-center">
                           <Search size={20} />
                         </span>
@@ -4109,7 +4109,7 @@ async function handleCreateContact(event) {
                           />
                         ) : (
                           <input
-                            className="outline-none text-right w-full text-white placeholder:text-gray-400 placeholder:font-normal placeholder:text-[16px]"
+                            className="outline-none text-right min-w-full text-white placeholder:text-gray-400 placeholder:font-normal placeholder:text-[16px]"
                             placeholder="جستجو در تلگراف"
                             //onFocus={() => handleCategoryChange(0)}
                             onFocus={()=>setIsSearch(true)}
