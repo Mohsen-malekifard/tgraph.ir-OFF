@@ -2667,7 +2667,7 @@ async function handleCreateContact(event) {
               <div onClick={(e) => {
     e.stopPropagation();
     setIsSearch2(false);
-  }} className={`${isSearch2 ? "scale-100 opacity-100" : "scale-0 opacity-0"} transition-all duration-0 ${isDark ? "text-[#89848e]" : "text-[#88838d]"} ml-[10px]`} >
+  }} className={`${isSearch2 ? "scale-100 opacity-100" : "scale-0 hidden"} transition-all duration-0 ${isDark ? "text-[#89848e]" : "text-[#88838d]"} ml-[10px]`} >
                 <X size={22.5} />
               </div>
                           </div>
